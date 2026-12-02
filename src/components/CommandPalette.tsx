@@ -90,10 +90,13 @@ export default function CommandPalette() {
     {
       icon: FileText,
       title: 'Download Resume',
-      desc: 'Open my resume in a new browser tab',
+      desc: 'Download my latest CV as a PDF',
       action: () => {
         setIsOpen(false);
-        window.open('/resume.pdf', '_blank');
+        const link = document.createElement('a');
+        link.href = '/resume.pdf';
+        link.download = 'Sudip-Seth-CV.pdf';
+        link.click();
       },
       category: 'Actions',
     },

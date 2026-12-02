@@ -109,7 +109,7 @@ export default function Hero() {
 
             <a
               href="/resume.pdf"
-              target="_blank"
+              download="Sudip-Seth-CV.pdf"
               className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-6 py-3 text-sm font-semibold text-white transition-all hover:bg-white/10 hover:border-cyan-500/40"
             >
               <span>Download CV</span>
@@ -168,7 +168,7 @@ export default function Hero() {
               className="relative h-[240px] w-[240px] sm:h-[280px] sm:w-[280px] rounded-full border-4 border-cyan-400 overflow-hidden shadow-[0_0_35px_rgba(6,182,212,0.4)]"
             >
               <Image
-                src="/picture.jpeg"
+                src="/profile.jpg"
                 alt="Sudip Seth"
                 fill
                 priority
