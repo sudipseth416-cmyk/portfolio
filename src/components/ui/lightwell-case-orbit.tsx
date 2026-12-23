@@ -1,54 +1,110 @@
 "use client"
 
-import { type ReactElement, useEffect, useRef, useState } from "react"
+import { type ReactElement, type ReactNode, useEffect, useRef, useState } from "react"
+import About from "@/components/About"
+import Skills from "@/components/Skills"
+import Projects from "@/components/Projects"
+import Experience from "@/components/Experience"
+import Contact from "@/components/Contact"
 
 /* ------------------------------------------------------------------ data */
 
 type Kind = "disc" | "bust" | "waves" | "stripes" | "burst" | "dots" | "skyline" | "pills"
 
-export type OrbitCase = {
-  client: string
+export type OrbitSection = {
+  /** Card label and opened panel heading. */
+  title: string
+  /** Short poster headline drawn on the card artwork. */
   head: string
-  line: string
-  desc: string
-  stat1: [string, string]
-  stat2: [string, string]
-  role: string
-  channels: string
-  year: string
+  /** Card frame background colour. */
   frame: string
+  /** Artwork gradient start colour. */
   from: string
+  /** Artwork gradient end colour. */
   to: string
+  /** Card text colour. */
   ink: string
+  /** Artwork accent colour. */
   hot: string
+  /** Built-in SVG poster illustration style. */
   kind: Kind
+  /** True puts the headline vertically on the side; false puts it across the top. */
   side: boolean
   /** Optional photo (URL or data URI). Without one the card draws its own poster art. */
   image?: string
   /** object-position for the photo, e.g. "50% 30%". */
   focus?: string
+  /** Any React component or element rendered inside the opened panel. */
+  content: ReactNode
 }
 
-export const LIGHTWELL_CASES: OrbitCase[] = [
-  { client: "Client 1", head: "Open late", line: "Project 01 · Open late", desc: "Placeholder case study. A launch film and out-of-home run for Client 1, written, shot and cut by Kedhareswer.", stat1: ["18M", "film views"], stat2: ["2 days", "to sell out"], role: "Launch film, CGI", channels: "Film · Social · Retail", year: "2026", frame: "#e5241d", from: "#ff5a3c", to: "#8f0d0d", ink: "#fff3ea", hot: "#ffd2b8", kind: "disc", side: false },
-  { client: "Client 2", head: "Run gold", line: "Project 02 · Run gold", desc: "Placeholder case study. A members' running club identity for Client 2, from the badge to the street posters.", stat1: ["+41%", "sign-ups"], stat2: ["9", "city chapters"], role: "Identity, campaign", channels: "OOH · Social · Retail", year: "2026", frame: "#f5d90a", from: "#fff2a8", to: "#e08a1e", ink: "#1a1300", hot: "#6b2a00", kind: "stripes", side: true },
-  { client: "Client 3", head: "Loud & clear", line: "Project 01 · Loud & clear", desc: "Placeholder case study. A headphone launch for Client 3 where the colour on screen follows the track playing under it.", stat1: ["18M", "film views"], stat2: ["2 days", "to sell out"], role: "Launch film, CGI", channels: "Film · Social · Retail", year: "2025", frame: "#6a3df0", from: "#ff9f1c", to: "#e8268f", ink: "#f2ecff", hot: "#1b1055", kind: "bust", side: true },
-  { client: "Client 4", head: "Slow brew", line: "Project 02 · Slow brew", desc: "Placeholder case study. Packaging and a print run for Client 4 that asks people to stay at the table a little longer.", stat1: ["3x", "repeat orders"], stat2: ["14", "packaging SKUs"], role: "Packaging, print", channels: "Print · Packaging", year: "2025", frame: "#7a6a3e", from: "#d8c59a", to: "#4a3a1c", ink: "#fff8e6", hot: "#2c1f0a", kind: "disc", side: false },
-  { client: "Client 5", head: "Deep end", line: "Project 01 · Deep end", desc: "Placeholder case study. Aerial stills and a public-pool campaign for Client 5, shot over twelve afternoons.", stat1: ["+33%", "season sales"], stat2: ["12", "public pools"], role: "Campaign, aerial stills", channels: "OOH · Print · Social", year: "2024", frame: "#2f6bff", from: "#3fd6c8", to: "#0a5f78", ink: "#ffffff", hot: "#d9fffb", kind: "waves", side: false },
-  { client: "Client 6", head: "Pink hour", line: "Project 02 · Pink hour", desc: "Placeholder case study. A single-shade beauty launch for Client 6, printed as big as the city would let us.", stat1: ["#1", "shade of the season"], stat2: ["0", "retouched frames"], role: "Beauty campaign", channels: "Print · OOH · Social", year: "2025", frame: "#ff2d9b", from: "#ffc2dc", to: "#c4155f", ink: "#ffffff", hot: "#6b0436", kind: "burst", side: false },
-  { client: "Client 7", head: "Higher", line: "Project 01 · Higher", desc: "Placeholder case study. A film for Client 7 shot from the street up, with the city doing most of the acting.", stat1: ["6.2M", "plays"], stat2: ["1", "take, no cuts"], role: "Film, direction", channels: "Film · OOH", year: "2024", frame: "#ff7a1a", from: "#ffe3c4", to: "#ff8a3d", ink: "#2a0f00", hot: "#2a0f00", kind: "skyline", side: true },
-  { client: "Client 8", head: "Night shift", line: "Project 02 · Night shift", desc: "Placeholder case study. An after-dark transit campaign for Client 8, lit by the signs it sat beside.", stat1: ["+27%", "night riders"], stat2: ["40", "stations"], role: "Campaign, wayfinding", channels: "OOH · Social", year: "2025", frame: "#9aa6b8", from: "#1c2535", to: "#3d4e6b", ink: "#eef3ff", hot: "#79e0ff", kind: "dots", side: false },
-  { client: "Client 9", head: "Cold press", line: "Project 01 · Cold press", desc: "Placeholder case study. A juice range for Client 9 stacked up shelf by shelf, one colour at a time.", stat1: ["5", "flavours"], stat2: ["+58%", "shelf share"], role: "Packaging, retail", channels: "Packaging · Retail", year: "2026", frame: "#14b86a", from: "#d6ffc4", to: "#1f9e5b", ink: "#04210f", hot: "#04210f", kind: "pills", side: true },
-  { client: "Client 10", head: "Full send", line: "Project 02 · Full send", desc: "Placeholder case study. A skate drop for Client 10 launched as a single poster that sold out the wall it hung on.", stat1: ["900", "decks, one day"], stat2: ["0", "ads bought"], role: "Drop, poster", channels: "Print · Social", year: "2024", frame: "#f1ece2", from: "#fff6e8", to: "#f2a46b", ink: "#14110d", hot: "#14110d", kind: "burst", side: true },
-  { client: "Client 11", head: "Sweet spot", line: "Project 01 · Sweet spot", desc: "Placeholder case study. A sparkling drink for Client 11 with a bottle you can hear before you see it.", stat1: ["2.1M", "bottles"], stat2: ["11", "markets"], role: "Brand, packaging", channels: "OOH · Social · Retail", year: "2025", frame: "#18c3d6", from: "#c9f7ff", to: "#14a0c9", ink: "#022a33", hot: "#022a33", kind: "disc", side: false },
-  { client: "Client 12", head: "Hustle on", line: "Project 02 · Hustle on", desc: "Placeholder case study. A sports app launch for Client 12, cut to the sound of the crowd instead of a voice-over.", stat1: ["+120k", "first-week installs"], stat2: ["4.8", "store rating"], role: "Launch film, app UI", channels: "Film · OOH · Social", year: "2026", frame: "#b6f23a", from: "#16301a", to: "#0b1a10", ink: "#f4ffd9", hot: "#b6f23a", kind: "bust", side: true },
-  { client: "Client 13", head: "Pick & mix", line: "Project 01 · Pick & mix", desc: "Placeholder case study. A sweet shop's rebrand for Client 13, built from the shapes of what it sells.", stat1: ["+64%", "footfall"], stat2: ["38", "jar labels"], role: "Identity, signage", channels: "Retail · Print", year: "2025", frame: "#4a2b20", from: "#ffd1e0", to: "#ff7aa8", ink: "#fff1f5", hot: "#4a2b20", kind: "pills", side: false },
-  { client: "Client 14", head: "Last light", line: "Project 02 · Last light", desc: "Placeholder case study. A sunset ferry campaign for Client 14, timed so every poster went up at golden hour.", stat1: ["+22%", "evening crossings"], stat2: ["6", "harbours"], role: "Campaign, photography", channels: "OOH · Social", year: "2026", frame: "#c9b8ff", from: "#ffb36b", to: "#6a3fd6", ink: "#1d0b4a", hot: "#fff0d6", kind: "waves", side: true },
+// Add new entries to this array to grow the orbit with more sections.
+export const PORTFOLIO_SECTIONS: OrbitSection[] = [
+  {
+    title: "About",
+    head: "My story",
+    frame: "#6a3df0",
+    from: "#ff9f1c",
+    to: "#e8268f",
+    ink: "#f2ecff",
+    hot: "#1b1055",
+    kind: "bust",
+    side: true,
+    content: <About embedded />,
+  },
+  {
+    title: "Skills",
+    head: "Tech stack",
+    frame: "#18c3d6",
+    from: "#c9f7ff",
+    to: "#14a0c9",
+    ink: "#022a33",
+    hot: "#022a33",
+    kind: "dots",
+    side: false,
+    content: <Skills embedded />,
+  },
+  {
+    title: "Projects",
+    head: "Built work",
+    frame: "#e5241d",
+    from: "#ff5a3c",
+    to: "#8f0d0d",
+    ink: "#fff3ea",
+    hot: "#ffd2b8",
+    kind: "disc",
+    side: false,
+    content: <Projects embedded />,
+  },
+  {
+    title: "Experience",
+    head: "Timeline",
+    frame: "#f5d90a",
+    from: "#fff2a8",
+    to: "#e08a1e",
+    ink: "#1a1300",
+    hot: "#6b2a00",
+    kind: "stripes",
+    side: true,
+    content: <Experience embedded />,
+  },
+  {
+    title: "Contact",
+    head: "Say hello",
+    frame: "#14b86a",
+    from: "#d6ffc4",
+    to: "#1f9e5b",
+    ink: "#04210f",
+    hot: "#04210f",
+    kind: "waves",
+    side: true,
+    content: <Contact embedded />,
+  },
 ]
 
 /* ------------------------------------------------------------------ art */
 
-function Art({ c, uid }: { c: OrbitCase; uid: string }) {
+function Art({ c, uid }: { c: OrbitSection; uid: string }) {
   const g = "kc-g" + uid
   const h = c.hot
   let body: ReactElement
@@ -146,43 +202,6 @@ function Art({ c, uid }: { c: OrbitCase; uid: string }) {
   )
 }
 
-/** "18M", "+33%", "2 days", "#1": counts the number up from zero each time `run` turns on. */
-function CountUp({ value, run }: { value: string; run: boolean }) {
-  const m = /^([^\d]*)(\d+(?:\.\d+)?)(.*)$/.exec(value)
-  const hasNum = Boolean(m)
-  const [state, setState] = useState<{ key: string; t: number }>({ key: "", t: 1 })
-  const key = run ? value : ""
-
-  useEffect(() => {
-    if (!hasNum || !run) return
-    let raf = 0
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      raf = requestAnimationFrame(() => setState({ key: value, t: 1 }))
-      return () => cancelAnimationFrame(raf)
-    }
-    const start = performance.now() + 220
-    const tick = (now: number) => {
-      const k = clamp((now - start) / 1000, 0, 1)
-      setState({ key: value, t: 1 - Math.pow(1 - k, 3) })
-      if (k < 1) raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [hasNum, value, run])
-
-  if (!m) return <>{value}</>
-  const t = !run ? 1 : state.key === key ? state.t : 0
-  const n = parseFloat(m[2])
-  const dec = (m[2].split(".")[1] || "").length
-  const shownN = (n * t).toFixed(dec)
-  return (
-    <span className="kc-num">
-      <span aria-hidden="true">{m[1] + shownN + m[3]}</span>
-      <span className="kc-sr">{value}</span>
-    </span>
-  )
-}
-
 /* ------------------------------------------------------------------ css */
 
 const CSS =
@@ -191,13 +210,13 @@ const CSS =
   ".kc-light{--kc-bg:#e9e8e5;--kc-fg:#0d0d0f;--kc-dim:rgba(13,13,15,.55);--kc-pill:rgba(255,255,255,.7);--kc-pillb:rgba(0,0,0,.08);--kc-btn:#0d0d0f;--kc-btnfg:#f4f2ee;--kc-ray:rgba(255,255,255,.95);--kc-glow:rgba(255,255,255,1)}" +
   ".kc-stage{position:absolute;inset:0;perspective:1400px;z-index:1}" +
   ".kc-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}" +
-  ".kc-num{font-variant-numeric:tabular-nums}" +
-  ".kc-light-wrap{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:2;will-change:opacity}" +
+  ".kc-light-wrap{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:2;will-change:transform,opacity;transform:translateZ(0)}" +
   ".kc-bloom{position:absolute;width:var(--kc-lw);height:var(--kc-lw);left:calc(var(--kc-lw)/-2);top:calc(var(--kc-lw)/-2);border-radius:50%;background:radial-gradient(closest-side,var(--kc-glow) 0,rgba(255,236,244,.42) 5%,rgba(255,220,236,.12) 18%,rgba(255,255,255,.03) 45%,rgba(255,255,255,0) 100%)}" +
-  ".kc-rays{position:absolute;width:var(--kc-lw);height:var(--kc-lw);left:calc(var(--kc-lw)/-2);top:calc(var(--kc-lw)/-2);border-radius:50%;background:repeating-conic-gradient(from 0deg,var(--kc-ray) 0deg,rgba(255,255,255,0) 1.6deg,rgba(255,255,255,0) 15deg,var(--kc-ray) 15deg);-webkit-mask-image:radial-gradient(closest-side,#000 0,rgba(0,0,0,.4) 18%,transparent 62%);mask-image:radial-gradient(closest-side,#000 0,rgba(0,0,0,.4) 18%,transparent 62%);opacity:.3}" +
+  ".kc-rays-wrap{position:absolute;left:0;top:0;will-change:transform;transform:translateZ(0)}" +
+  ".kc-rays{position:absolute;width:var(--kc-lw);height:var(--kc-lw);left:calc(var(--kc-lw)/-2);top:calc(var(--kc-lw)/-2);border-radius:50%;background:repeating-conic-gradient(from 0deg,var(--kc-ray) 0deg,rgba(255,255,255,0) 1.6deg,rgba(255,255,255,0) 15deg,var(--kc-ray) 15deg);-webkit-mask-image:radial-gradient(closest-side,#000 0,rgba(0,0,0,.4) 18%,transparent 62%);mask-image:radial-gradient(closest-side,#000 0,rgba(0,0,0,.4) 18%,transparent 62%);opacity:.3;backface-visibility:hidden}" +
   ".kc-rays2{transform:rotate(7deg) scale(.72);opacity:.2;background:repeating-conic-gradient(from 0deg,var(--kc-ray) 0deg,rgba(255,255,255,0) 1.4deg,rgba(255,255,255,0) 23deg,var(--kc-ray) 23deg)}" +
   ".kc-core{position:absolute;width:calc(var(--kc-lw)*.03);height:calc(var(--kc-lw)*.03);left:calc(var(--kc-lw)*-.015);top:calc(var(--kc-lw)*-.015);border-radius:50%;background:#fff;box-shadow:0 0 calc(var(--kc-lw)*.02) calc(var(--kc-lw)*.012) rgba(255,250,252,.95),0 0 calc(var(--kc-lw)*.09) calc(var(--kc-lw)*.03) rgba(255,214,232,.35)}" +
-  ".kc-card{position:absolute;left:50%;top:50%;width:var(--kc-cw);height:var(--kc-ch);margin:calc(var(--kc-ch)/-2) 0 0 calc(var(--kc-cw)/-2);font-size:calc(var(--kc-cw)/20);transform-origin:50% 50%;transform-style:preserve-3d;visibility:hidden}" +
+  ".kc-card{position:absolute;left:50%;top:50%;width:var(--kc-cw);height:var(--kc-ch);margin:calc(var(--kc-ch)/-2) 0 0 calc(var(--kc-cw)/-2);font-size:calc(var(--kc-cw)/20);transform-origin:50% 50%;transform-style:preserve-3d;visibility:hidden;will-change:transform}" +
   ".kc-slice{position:absolute;top:0;height:100%;overflow:hidden;opacity:var(--kc-o,0);backface-visibility:hidden;-webkit-backface-visibility:hidden}" +
   ".kc-face{position:absolute;top:0;height:100%;width:var(--kc-cw);border-radius:.75em;overflow:hidden;box-shadow:inset 0 0 0 .08em rgba(255,255,255,.2)}" +
   ".kc-veil{position:absolute;inset:0;background:var(--kc-bg);opacity:var(--kc-v,0);pointer-events:none;transition:background-color .7s ease}" +
@@ -220,7 +239,7 @@ const CSS =
   ".kc-chip b{font-weight:500;opacity:.5}" +
   ".kc-hit:hover .kc-chip{opacity:1}" +
   ".kc-open-on .kc-hit:hover .kc-chip{opacity:0}" +
-  ".kc-top{position:absolute;left:var(--kc-gut);right:var(--kc-gut);top:calc(var(--kc-s)*22px);height:calc(var(--kc-s)*44px);display:flex;align-items:flex-start;justify-content:space-between;z-index:30;pointer-events:none}" +
+  ".kc-top{position:absolute;left:var(--kc-gut);right:var(--kc-gut);top:calc(env(safe-area-inset-top,0px) + var(--kc-s)*22px);height:calc(var(--kc-s)*44px);display:flex;align-items:flex-start;justify-content:space-between;z-index:30;pointer-events:none}" +
   ".kc-brand{display:flex;flex-direction:column;gap:calc(var(--kc-s)*3px);pointer-events:auto;text-decoration:none;color:inherit}" +
   ".kc-brand b{font-family:Impact,'Arial Narrow Bold',sans-serif;font-weight:400;font-size:calc(var(--kc-s)*24px);line-height:1;letter-spacing:.01em}" +
   ".kc-brand b sup{font-size:.5em;vertical-align:top;margin-left:.1em}" +
@@ -229,49 +248,54 @@ const CSS =
   ".kc-open-on .kc-nav{opacity:0;transform:translateY(-8px);pointer-events:none}" +
   ".kc-pill{height:calc(var(--kc-s)*32px);padding:0 calc(var(--kc-s)*14px);border-radius:99em;border:0;background:var(--kc-pill);color:inherit;font:inherit;font-size:calc(var(--kc-s)*12px);font-weight:700;display:inline-flex;align-items:center;gap:.35em;cursor:pointer;text-decoration:none;box-shadow:inset 0 0 0 1px var(--kc-pillb);transition:background-color .3s ease,transform .3s ease}" +
   ".kc-pill:hover{transform:translateY(-1px)}" +
+  ".kc-pill:focus-visible{outline:2px solid var(--kc-fg);outline-offset:2px}" +
   ".kc-pill sup{font-size:.62em;opacity:.6;margin-top:-.5em}" +
   ".kc-round{width:calc(var(--kc-s)*32px);height:calc(var(--kc-s)*32px);padding:0;justify-content:center}" +
   ".kc-round svg{width:calc(var(--kc-s)*15px);height:calc(var(--kc-s)*15px);display:block}" +
-  ".kc-close{position:absolute;right:var(--kc-gut);top:calc(var(--kc-s)*22px);z-index:40;opacity:0;pointer-events:none;transform:scale(.8);transition:opacity .4s ease .1s,transform .4s ease .1s}" +
+  ".kc-close{position:absolute;right:var(--kc-gut);top:calc(env(safe-area-inset-top,0px) + var(--kc-s)*22px);z-index:40;opacity:0;pointer-events:none;transform:scale(.85);transition:opacity .35s cubic-bezier(.22,1,.36,1) .08s,transform .35s cubic-bezier(.22,1,.36,1) .08s}" +
   ".kc-open-on .kc-close{opacity:1;pointer-events:auto;transform:none}" +
-  ".kc-foot{position:absolute;left:var(--kc-gut);right:var(--kc-gut);bottom:calc(var(--kc-s)*30px);z-index:20;display:flex;align-items:flex-end;justify-content:space-between;pointer-events:none;transition:opacity .5s ease .15s,filter .5s ease .15s}" +
-  ".kc-open-on .kc-foot{opacity:0;filter:blur(8px);transition:opacity .22s ease,filter .22s ease}" +
-  ".kc-meta{display:flex;flex-direction:column;gap:calc(var(--kc-s)*6px);transition:opacity .2s ease,filter .2s ease,transform .2s ease}" +
-  ".kc-meta.kc-swap{opacity:0;filter:blur(10px);transform:translateY(8px);transition-duration:.18s}" +
-  ".kc-meta.kc-in{transition:opacity .45s ease,filter .45s ease,transform .45s cubic-bezier(.2,.8,.2,1)}" +
+  ".kc-foot{position:absolute;left:var(--kc-gut);right:var(--kc-gut);bottom:calc(env(safe-area-inset-bottom,0px) + var(--kc-s)*30px);z-index:20;display:flex;align-items:flex-end;justify-content:space-between;pointer-events:none;transition:opacity .35s cubic-bezier(.22,1,.36,1) .08s,transform .35s cubic-bezier(.22,1,.36,1) .08s}" +
+  ".kc-open-on .kc-foot{opacity:0;transform:translateY(10px);transition:opacity .2s ease,transform .2s ease}" +
+  ".kc-meta{display:flex;flex-direction:column;gap:calc(var(--kc-s)*6px);transition:opacity .2s ease,transform .2s ease}" +
+  ".kc-meta.kc-swap{opacity:0;transform:translateY(8px);transition-duration:.16s}" +
+  ".kc-meta.kc-in{transition:opacity .35s cubic-bezier(.22,1,.36,1),transform .35s cubic-bezier(.22,1,.36,1)}" +
   ".kc-count{font-size:calc(var(--kc-s)*10.5px);font-weight:700;letter-spacing:.04em;font-variant-numeric:tabular-nums}" +
   ".kc-count span{color:var(--kc-dim);font-weight:500}" +
   ".kc-title{display:flex;align-items:center;gap:calc(var(--kc-s)*12px);font-family:Impact,'Arial Narrow Bold','Haettenschweiler',sans-serif;font-weight:400;font-size:calc(var(--kc-s)*92px);line-height:.95;letter-spacing:-.005em;margin:0}" +
   ".kc-title i{width:calc(var(--kc-s)*14px);height:calc(var(--kc-s)*14px);border-radius:50%;display:block;flex:none;align-self:center;margin-top:calc(var(--kc-s)*10px)}" +
-  ".kc-sub{font-size:calc(var(--kc-s)*11px);font-weight:700}" +
-  ".kc-sub span{color:var(--kc-dim);font-weight:500}" +
   ".kc-hint{display:flex;align-items:center;gap:calc(var(--kc-s)*10px);font-size:calc(var(--kc-s)*10px);color:var(--kc-dim);margin-top:calc(var(--kc-s)*8px)}" +
   ".kc-hint:before{content:'';width:calc(var(--kc-s)*18px);height:1px;background:currentColor;display:block}" +
   ".kc-ticks{display:flex;align-items:flex-end;gap:calc(var(--kc-s)*7px);height:calc(var(--kc-s)*24px);pointer-events:auto}" +
   ".kc-tick{width:2px;height:calc(var(--kc-s)*8px);background:var(--kc-dim);opacity:.55;border-radius:1px;padding:0;border:0;position:relative;cursor:pointer;transform-origin:50% 100%}" +
   ".kc-tick:before{content:'';position:absolute;left:-5px;right:-5px;top:-10px;bottom:-4px}" +
-  ".kc-detail{position:absolute;z-index:25;display:flex;flex-direction:column;justify-content:center;pointer-events:none}" +
-  ".kc-detail>*{opacity:0;transform:translateY(14px);filter:blur(6px);transition:opacity .18s ease,transform .18s ease,filter .18s ease}" +
-  ".kc-d-on{pointer-events:auto}" +
-  ".kc-d-on>*{opacity:1;transform:none;filter:blur(0);transition:opacity .55s ease,transform .6s cubic-bezier(.2,.8,.2,1),filter .55s ease}" +
-  ".kc-d-on>*:nth-child(1){transition-delay:.3s}.kc-d-on>*:nth-child(2){transition-delay:.36s}.kc-d-on>*:nth-child(3){transition-delay:.42s}.kc-d-on>*:nth-child(4){transition-delay:.48s}.kc-d-on>*:nth-child(5){transition-delay:.54s}.kc-d-on>*:nth-child(6){transition-delay:.6s}.kc-d-on>*:nth-child(7){transition-delay:.66s}" +
-  ".kc-eyebrow{display:flex;align-items:center;gap:calc(var(--kc-s)*8px);font-size:calc(var(--kc-s)*11px);font-weight:700;color:var(--kc-dim)}" +
-  ".kc-eyebrow i{width:calc(var(--kc-s)*7px);height:calc(var(--kc-s)*7px);border-radius:50%;display:block}" +
-  ".kc-h2{font-family:Impact,'Arial Narrow Bold','Haettenschweiler',sans-serif;font-weight:400;font-size:calc(var(--kc-s)*58px);line-height:1;margin:calc(var(--kc-s)*8px) 0 0;letter-spacing:-.005em}" +
-  ".kc-tag{font-size:calc(var(--kc-s)*15px);font-weight:700;margin:calc(var(--kc-s)*6px) 0 0}" +
-  ".kc-desc{font-size:calc(var(--kc-s)*13px);line-height:1.55;color:var(--kc-dim);margin:calc(var(--kc-s)*14px) 0 0;max-width:34em}" +
-  ".kc-stats{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--kc-s)*12px);margin:calc(var(--kc-s)*22px) 0 0;padding-bottom:calc(var(--kc-s)*14px);border-bottom:1px solid var(--kc-pillb)}" +
-  ".kc-stats b{display:block;font-family:Impact,'Arial Narrow Bold',sans-serif;font-weight:400;font-size:calc(var(--kc-s)*28px);line-height:1.05}" +
-  ".kc-stats>div>span{display:block;font-size:calc(var(--kc-s)*11px);color:var(--kc-dim);margin-top:calc(var(--kc-s)*2px)}" +
-  ".kc-rows{margin:0;padding:0;list-style:none}" +
-  ".kc-rows li{display:flex;justify-content:space-between;gap:12px;padding:calc(var(--kc-s)*9px) 0;border-bottom:1px solid var(--kc-pillb);font-size:calc(var(--kc-s)*11.5px);font-weight:700}" +
-  ".kc-rows li span{color:var(--kc-dim);font-weight:500}" +
-  ".kc-actions{display:flex;align-items:center;justify-content:space-between;margin-top:calc(var(--kc-s)*18px)}" +
-  ".kc-cta{background:var(--kc-btn);color:var(--kc-btnfg);box-shadow:none;height:calc(var(--kc-s)*36px);padding:0 calc(var(--kc-s)*16px)}" +
-  ".kc-arrows{display:flex;gap:calc(var(--kc-s)*8px)}" +
-  ".kc-title-hide{opacity:0}" +
-  "@keyframes kc-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}" +
-  "@media (prefers-reduced-motion:reduce){.kc-root,.kc-detail>*,.kc-meta,.kc-nav,.kc-close,.kc-foot,.kc-chip{transition:none!important}.kc-rays{animation:none!important}}"
+  ".kc-detail{position:absolute;z-index:25;display:flex;flex-direction:column;overflow:hidden;pointer-events:none;visibility:hidden;opacity:0;transform:translate3d(0,16px,0);transition:opacity .22s cubic-bezier(.22,1,.36,1),transform .28s cubic-bezier(.22,1,.36,1),visibility 0s linear .24s;user-select:text;-webkit-user-select:text;will-change:transform,opacity}" +
+  ".kc-d-on{pointer-events:auto;visibility:visible;opacity:1;transform:translate3d(0,0,0);transition:opacity .42s cubic-bezier(.22,1,.36,1) .16s,transform .46s cubic-bezier(.22,1,.36,1) .16s,visibility 0s linear 0s}" +
+  ".kc-dhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;padding-bottom:calc(var(--kc-s)*14px);border-bottom:1px solid var(--kc-pillb);margin-bottom:calc(var(--kc-s)*14px)}" +
+  ".kc-h2{font-family:Impact,'Arial Narrow Bold','Haettenschweiler',sans-serif;font-weight:400;font-size:clamp(28px,calc(var(--kc-s)*52px),56px);line-height:1;margin:0;letter-spacing:-.005em;display:flex;align-items:center;gap:10px;min-width:0}" +
+  ".kc-h2 i{width:.24em;height:.24em;border-radius:50%;display:block;flex:none}" +
+  ".kc-arrows{display:flex;gap:calc(var(--kc-s)*8px);flex:none}" +
+  ".kc-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:2px 6px calc(20px + env(safe-area-inset-bottom,0px)) 0;user-select:text;-webkit-user-select:text;will-change:scroll-position}" +
+  ".kc-scroll::-webkit-scrollbar{width:6px}" +
+  ".kc-scroll::-webkit-scrollbar-track{background:transparent}" +
+  ".kc-scroll::-webkit-scrollbar-thumb{background:var(--kc-pillb);border-radius:9999px}" +
+  "@media (max-width:768px){.kc-scroll .glass{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}.kc-root .kc-shade{filter:blur(1em)}}" +
+  ".kc-light .kc-scroll .glass{background:rgba(255,255,255,.78);border-color:rgba(13,13,15,.12);box-shadow:0 8px 24px rgba(13,13,15,.06)}" +
+  ".kc-light .kc-scroll .glass-hover:hover{background:rgba(255,255,255,.94);border-color:rgba(13,13,15,.22);box-shadow:0 10px 28px rgba(13,13,15,.1)}" +
+  ".kc-light .kc-scroll .text-white,.kc-light .kc-scroll .text-slate-200{color:#0d0d0f}" +
+  ".kc-light .kc-scroll .text-slate-300{color:#27272a}" +
+  ".kc-light .kc-scroll .text-slate-400{color:#52525b}" +
+  ".kc-light .kc-scroll .text-cyan-400,.kc-light .kc-scroll .text-cyan-300{color:#0e7490}" +
+  ".kc-light .kc-scroll .text-indigo-400{color:#4338ca}" +
+  ".kc-light .kc-scroll .bg-white\\/5{background-color:rgba(13,13,15,.05)}" +
+  ".kc-light .kc-scroll .border-white\\/5,.kc-light .kc-scroll .border-white\\/10{border-color:rgba(13,13,15,.12)}" +
+  ".kc-light .kc-scroll .bg-slate-800{background-color:rgba(13,13,15,.18)}" +
+  ".kc-light .kc-scroll .bg-\\[\\#030712\\]{background-color:#e9e8e5}" +
+  ".kc-light .kc-scroll .bg-\\[\\#030712\\]\\/90{background-color:rgba(244,242,238,.94)}" +
+  ".kc-light .kc-scroll .border-slate-700{border-color:rgba(13,13,15,.24)}" +
+  ".kc-light .kc-scroll input,.kc-light .kc-scroll textarea{background:rgba(255,255,255,.9);color:#0d0d0f;border-color:rgba(13,13,15,.18)}" +
+  ".kc-light .kc-scroll input::placeholder,.kc-light .kc-scroll textarea::placeholder{color:#71717a}" +
+  ".kc-light .kc-scroll .skill-invert-light{filter:none}" +
+  "@media (prefers-reduced-motion:reduce){.kc-root,.kc-detail,.kc-meta,.kc-nav,.kc-close,.kc-foot,.kc-chip{transition:none!important}.kc-rays{animation:none!important}}"
 
 /* ------------------------------------------------------------------ component */
 
@@ -280,12 +304,14 @@ export type LightwellCaseOrbitProps = {
   height?: number | string
   /** "dark" or "light". The sun / moon button in the header flips it. */
   defaultTheme?: "dark" | "light"
-  /** Studio name in the header. */
-  studio?: string
-  /** Contact address behind the Contact pill and the case-study button. */
+  /** Name shown in the header. */
+  name?: string
+  /** Short subtitle shown beneath the name. */
+  subtitle?: string
+  /** Contact address used as fallback if no Contact section exists. */
   email?: string
-  /** Project cards. Defaults to fourteen placeholder cases. */
-  cases?: OrbitCase[]
+  /** Portfolio sections rendered as orbit cards. Defaults to PORTFOLIO_SECTIONS. */
+  sections?: OrbitSection[]
   className?: string
 }
 
@@ -309,7 +335,8 @@ const A0 = (222 * Math.PI) / 180
 // the ring is a circle tilted in depth: its near side (lower left) is bigger and wider than its far side (upper right)
 const A_NEAR = (140 * Math.PI) / 180
 const TILT = 0.31
-const span = (n: number) => Math.min(8.4, n - 0.6)
+// With smaller sets (e.g. 5 sections), open the spiral span slightly so every card remains clear.
+const span = (n: number) => Math.min(8.4, n <= 6 ? n + 0.6 : n - 0.6)
 const ringAt = (d: number, n: number) => {
   const T = span(n)
   const a = A0 - (d * Math.PI * 2) / T
@@ -353,28 +380,39 @@ const BEND_OPEN = 0.1
 
 const pad = (n: number) => (n < 10 ? "0" + n : "" + n)
 
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false
+  const tag = target.tagName
+  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable
+}
+
 export default function LightwellCaseOrbit({
   height = "100svh",
   defaultTheme = "dark",
-  studio = "Kedhareswer",
-  email = "kedhareswer.12110626@gmail.com",
-  cases = LIGHTWELL_CASES,
+  name = "Sudip Seth",
+  subtitle = "Frontend Developer & AI Enthusiast",
+  email = "sudipseth416@gmail.com",
+  sections = PORTFOLIO_SECTIONS,
   className = "",
 }: LightwellCaseOrbitProps) {
-  const N = cases.length
+  const N = sections.length
   const rootRef = useRef(null as HTMLDivElement | null)
   const cardRefs = useRef([] as (HTMLDivElement | null)[])
   const lightRef = useRef(null as HTMLDivElement | null)
   const tickRefs = useRef([] as (HTMLButtonElement | null)[])
   const raysRef = useRef(null as HTMLDivElement | null)
-  const st = useRef({
-    pos: 0, target: 0, open: -1, openAmt: [] as number[], w: 1200, h: 700, snap: 0, drag: 0,
-    reduced: false, visible: true, active: 0, dim: 0, lastOp: [] as string[], lastOv: [] as number[], lastBend: [] as string[],
-  })
   const detailRef = useRef(null as HTMLDivElement | null)
+  const scrollRef = useRef(null as HTMLDivElement | null)
+  const closeBtnRef = useRef(null as HTMLButtonElement | null)
   const sliceRefs = useRef([] as (HTMLDivElement | null)[][])
   const shadeRefs = useRef([] as (HTMLDivElement | null)[])
   const hitRefs = useRef([] as (HTMLButtonElement | null)[])
+
+  const st = useRef({
+    pos: 0, target: 0, open: -1, openAmt: [] as number[], w: 1200, h: 700, snap: 0, drag: 0, dragging: false,
+    reduced: false, visible: true, active: 0, dim: 0, lastOp: [] as string[], lastOv: [] as number[], lastBend: [] as string[],
+  })
+
   const [theme, setTheme] = useState(defaultTheme)
   const [active, setActive] = useState(0)
   const [shown, setShown] = useState(0)
@@ -388,21 +426,43 @@ export default function LightwellCaseOrbit({
     const base = Math.round(s.pos)
     s.target = base + wrap(i - base, N)
   }
-  const openCase = (i: number) => {
+  const openSection = (i: number) => {
     const s = st.current
     s.open = i
     goTo(i)
     setOpen(i)
   }
-  const closeCase = () => {
+  const closeSection = () => {
+    const prev = st.current.open
     st.current.open = -1
     setOpen(-1)
+    if (prev >= 0) hitRefs.current[prev]?.focus({ preventScroll: true })
   }
   const step = (dir: number) => {
     const s = st.current
-    if (s.open >= 0) openCase((s.open + dir + N) % N)
+    if (s.open >= 0) openSection((s.open + dir + N) % N)
     else s.target = Math.round(s.target) + dir
   }
+
+  const contactIndex = sections.findIndex((sec) => sec.title.toLowerCase() === "contact")
+
+  // Allow other site navigation (e.g. CommandPalette) to open a section card by title.
+  useEffect(() => {
+    const onOpenSection = (e: Event) => {
+      const requested = (e as CustomEvent<string>).detail?.toLowerCase()
+      if (!requested) return
+      const idx = sections.findIndex((sec) => sec.title.toLowerCase() === requested)
+      if (idx < 0) return
+      rootRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+      const s = st.current
+      s.open = idx
+      const base = Math.round(s.pos)
+      s.target = base + wrap(idx - base, N)
+      setOpen(idx)
+    }
+    window.addEventListener("orbit:open-section", onOpenSection)
+    return () => window.removeEventListener("orbit:open-section", onOpenSection)
+  }, [sections, N])
 
   // title swap: blur out, change, blur in
   useEffect(() => {
@@ -419,18 +479,25 @@ export default function LightwellCaseOrbit({
     }
   }, [active, shown])
 
-  // detail swap
+  // detail swap & scroll reset
   useEffect(() => {
     if (open < 0) {
       const t = setTimeout(() => setDOn(false), 0)
       return () => clearTimeout(t)
     }
     if (open === dIdx) {
-      const t = setTimeout(() => setDOn(true), 0)
+      const t = setTimeout(() => {
+        setDOn(true)
+        if (scrollRef.current) scrollRef.current.scrollTop = 0
+      }, 0)
       return () => clearTimeout(t)
     }
     const start = setTimeout(() => setDOn(false), 0)
-    const a = setTimeout(() => { setDIdx(open); setDOn(true) }, st.current.reduced ? 0 : 220)
+    const a = setTimeout(() => {
+      setDIdx(open)
+      setDOn(true)
+      if (scrollRef.current) scrollRef.current.scrollTop = 0
+    }, st.current.reduced ? 0 : 220)
     return () => {
       clearTimeout(start)
       clearTimeout(a)
@@ -441,37 +508,44 @@ export default function LightwellCaseOrbit({
     const root = rootRef.current
     if (!root) return
     const s = st.current
-    s.openAmt = cases.map(() => 0)
-    s.lastOp = cases.map(() => "")
-    s.lastOv = cases.map(() => 0)
-    s.lastBend = cases.map(() => "")
+    s.openAmt = sections.map(() => 0)
+    s.lastOp = sections.map(() => "")
+    s.lastOv = sections.map(() => 0)
+    s.lastBend = sections.map(() => "")
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
     s.reduced = mq.matches
     const onMq = () => { s.reduced = mq.matches }
     mq.addEventListener("change", onMq)
 
-    const lay = { cw: 600, ch: 380, gut: 40, narrow: false, sc: 0.5, reach: 300, cx: 0, cy: 0, top: 80 }
+    const lay = { cw: 560, ch: 360, gut: 40, narrow: false, sc: 0.5, reach: 300, cx: 0, cy: 0, top: 80 }
     const measure = (w: number, h: number) => {
       s.w = w; s.h = h
-      // the stacked phone layout is for portrait frames; a short landscape frame keeps the side-by-side one
-      const narrow = w < 560 || (w < 720 && h > w)
+      // stacked phone layout for portrait / narrow screens; side-by-side for desktop & landscape
+      const narrow = w < 640 || (w < 780 && h > w)
       const gut = clamp(w * 0.032, 16, 48)
       const sv = clamp(Math.min(w / 1440, h / 820), narrow ? 0.62 : 0.55, 1.5)
-      // the header (22 + 44 units) sits above the open card; the open card never runs under it
       const top = Math.round((22 + 44) * sv + (narrow ? 10 : 12))
       const room = h - top - 34
-      let cw = narrow ? w - gut * 2 : Math.min(w * 0.56, room * 1.5)
+      let cw = narrow ? w - gut * 2 : Math.min(w * 0.44, room * 1.25)
       let ch = cw * 0.64
-      if (!narrow && ch > room) { ch = room; cw = ch / 0.64 }
+      if (narrow) {
+        const maxMobileCh = Math.max(150, h * 0.27)
+        if (ch > maxMobileCh) {
+          ch = maxMobileCh
+          cw = Math.min(w - gut * 2, ch / 0.64)
+        }
+      } else if (ch > room) {
+        ch = room
+        cw = ch / 0.64
+      }
       Object.assign(lay, { cw, ch, gut, narrow, top })
-      // on frames so small that the type stops shrinking, the ring gives way to it: smaller and further right
       const ex = narrow ? 0 : Math.max(0, sv / Math.min(w / 1440, h / 820) - 1)
-      const activeW = narrow ? w * 0.5 : Math.min(w * 0.29, h * 0.52) / (1 + ex)
+      const activeW = narrow ? Math.min(w * 0.52, cw * 0.85) : Math.min(w * 0.29, h * 0.52) / (1 + ex)
       lay.sc = activeW / cw
-      const d0 = narrow ? Math.min(w * 0.25, h * 0.2) : Math.min(w * 0.155, h * 0.27) / (1 + ex * 0.6)
+      const d0 = narrow ? Math.min(w * 0.24, h * 0.19) : Math.min(w * 0.155, h * 0.27) / (1 + ex * 0.6)
       lay.reach = d0
-      lay.cx = w * (narrow ? 0.58 : 0.555 + 0.25 * ex)
-      lay.cy = h * (narrow ? 0.47 : 0.54)
+      lay.cx = w * (narrow ? 0.56 : 0.555 + 0.25 * ex)
+      lay.cy = h * (narrow ? 0.46 : 0.54)
       root.style.setProperty("--kc-cw", cw.toFixed(1) + "px")
       root.style.setProperty("--kc-ch", ch.toFixed(1) + "px")
       root.style.setProperty("--kc-s", sv.toFixed(3))
@@ -480,11 +554,15 @@ export default function LightwellCaseOrbit({
       const det = detailRef.current
       if (det) {
         if (narrow) {
-          det.style.left = gut + "px"; det.style.right = gut + "px"; det.style.top = top + ch + 18 + "px"; det.style.bottom = "14px"
-          det.style.justifyContent = "flex-start"
+          det.style.left = gut + "px"
+          det.style.right = gut + "px"
+          det.style.top = Math.round(top + ch + 16) + "px"
+          det.style.bottom = "16px"
         } else {
-          det.style.left = gut + cw + Math.max(32, gut * 1.4) + "px"; det.style.right = gut + "px"; det.style.top = top + "px"; det.style.bottom = "34px"
-          det.style.justifyContent = "center"
+          det.style.left = Math.round(gut + cw + Math.max(32, gut * 1.2)) + "px"
+          det.style.right = gut + "px"
+          det.style.top = top + "px"
+          det.style.bottom = "28px"
         }
       }
     }
@@ -511,23 +589,22 @@ export default function LightwellCaseOrbit({
       const dt = Math.min(0.05, (now - last) / 1000)
       last = now
       const intro = s.reduced ? 1 : clamp((now - t0) / 1000 / (1.6 + N * 0.07), 0, 1)
-      s.pos += (s.target - s.pos) * (s.reduced ? 1 : 1 - Math.exp(-dt * 5.5))
+      const followRate = s.dragging ? 12 : 6.2
+      s.pos += (s.target - s.pos) * (s.reduced ? 1 : 1 - Math.exp(-dt * followRate))
       if (Math.abs(s.target - s.pos) < 0.0005) s.pos = s.target
       const act = ((Math.round(s.pos) % N) + N) % N
       if (act !== s.active) { s.active = act; setActive(act) }
-      // the ring dims fast when a case opens (~0.25 s) and comes back as it closes
+      // the ring dims fast when a section opens (~0.25 s) and comes back as it closes
       const dimGoal = s.open >= 0 ? 1 : 0
       s.dim = dimGoal > s.dim ? Math.min(1, s.dim + (s.reduced ? 1 : dt / 0.25)) : Math.max(0, s.dim - (s.reduced ? 1 : dt / 0.6))
       const dimG = s.dim * s.dim * (3 - 2 * s.dim)
       const openG = dimG
       const { cw, ch, w, h } = { cw: lay.cw, ch: lay.ch, w: s.w, h: s.h }
-      // switching cases while open: the outgoing card clears out before the incoming one starts its flight
       let busy = false
       for (let i = 0; i < N; i++) if (i !== s.open && s.openAmt[i] > 0.3) busy = true
       for (let i = 0; i < N; i++) {
         const el = cardRefs.current[i]
         if (!el) continue
-        // openAmt runs linearly over ~0.75 s; the flight uses its later part, after the ring has dimmed
         const goal = s.open === i ? 1 : 0
         const stepO = s.reduced ? 1 : dt / 0.75
         const switching = s.open >= 0 && s.open !== i
@@ -536,8 +613,6 @@ export default function LightwellCaseOrbit({
         const o = ease(clamp((s.openAmt[i] - (goal ? 0.18 : 0)) / (goal ? 0.82 : 0.9), 0, 1))
 
         const local = s.reduced ? 1 : easeOut(clamp(((now - t0) / 1000 - i * 0.07) / 1.1, 0, 1))
-        // A ring tilted towards the viewer on its upper-left side, seen in perspective:
-        // near cards are big and far from the light, far cards small and drawn in.
         const p = spiral(spiralD(i, s.pos, N), N)
         const sx = p.x * lay.reach * (lay.narrow ? 0.92 : SIDE)
         const sy = p.y * lay.reach
@@ -553,17 +628,14 @@ export default function LightwellCaseOrbit({
         let opacity = p.o * local
         let z = p.z
 
-        // open pose: the ring dims first, then the card flattens and flies to the panel
+        // open pose: the ring dims first, then the card flattens and flies to its frame
         const ox = lay.narrow ? 0 : -w / 2 + lay.gut + cw / 2
-        const oy = lay.narrow ? -h / 2 + lay.top + ch / 2 : (lay.top - 34) / 2
+        const oy = lay.narrow ? -h / 2 + lay.top + ch / 2 : (lay.top - 28) / 2
         x += (ox - x) * o; y += (oy - y) * o
         rY *= 1 - o; rX *= 1 - o; rZ *= 1 - o
         scale += (1 - scale) * o
-        // the ring dims behind an open case; every card's resting opacity follows that, so nothing jumps
-        // (the next case waits dimmed in the ring until the outgoing card has cleared out)
         if (s.open !== i || s.openAmt[i] === 0) opacity *= 1 - (lay.narrow ? 0.97 : 0.88) * dimG
         if (o > 0.001 || (s.open === i && s.openAmt[i] > 0)) {
-          // a card handing over to the next case fades as it goes; a closing one stays solid back to the ring
           const solid = s.open >= 0 && s.open !== i ? s.openAmt[i] * s.openAmt[i] : Math.min(1, s.openAmt[i] * 2.2)
           opacity = opacity + (1 - opacity) * solid
           z = 70
@@ -571,14 +643,11 @@ export default function LightwellCaseOrbit({
         el.style.transform = "translate3d(" + x.toFixed(2) + "px," + y.toFixed(2) + "px,0) rotateY(" + rY.toFixed(2) + "deg) rotateX(" + rX.toFixed(2) + "deg) rotateZ(" + rZ.toFixed(2) + "deg) scale(" + scale.toFixed(4) + ")"
         el.style.zIndex = "" + z
         el.style.visibility = opacity < 0.005 ? "hidden" : "visible"
-        // slices overlap by about 1.5 screen pixels whatever the card's scale, so their edges never open a seam
         const ov = Math.min(12, Math.ceil(1.5 / Math.max(0.05, scale)))
         if (ov !== s.lastOv[i]) { s.lastOv[i] = ov; el.style.setProperty("--kc-ov", ov + "px") }
         const op = opacity.toFixed(3)
         if (op !== s.lastOp[i]) {
           s.lastOp[i] = op
-          // slices stay nearly opaque and a veil in the page colour fades the card, so the
-          // overlaps between slices never show as seams on a half-faded card
           const a = Math.min(1, opacity * 10)
           el.style.setProperty("--kc-o", a.toFixed(3))
           el.style.setProperty("--kc-v", (a > 0 ? 1 - opacity / a : 0).toFixed(3))
@@ -586,8 +655,11 @@ export default function LightwellCaseOrbit({
           if (sh) sh.style.opacity = (opacity * opacity * 0.9).toFixed(3)
         }
         const hit = hitRefs.current[i]
-        if (hit) hit.style.pointerEvents = opacity < 0.25 || (s.open >= 0 && s.open !== i) ? "none" : "auto"
-        // bend: a cylinder segment in the ring, nearly flat once open
+        if (hit) {
+          const blocked = opacity < 0.25 || (s.open >= 0 && s.open !== i)
+          hit.style.pointerEvents = blocked ? "none" : "auto"
+          hit.tabIndex = blocked ? -1 : 0
+        }
         const bend = BEND_RING + (BEND_OPEN - BEND_RING) * o
         const key = bend.toFixed(3) + "|" + cw.toFixed(1)
         if (key !== s.lastBend[i]) {
@@ -607,10 +679,10 @@ export default function LightwellCaseOrbit({
       }
       const lt = lightRef.current
       if (lt) {
-        lt.style.transform = "translate(" + lay.cx.toFixed(1) + "px," + lay.cy.toFixed(1) + "px)"
+        lt.style.transform = "translate3d(" + lay.cx.toFixed(1) + "px," + lay.cy.toFixed(1) + "px,0)"
         lt.style.opacity = ((1 - openG * 0.92) * clamp(intro * 3, 0, 1)).toFixed(3)
       }
-      if (raysRef.current) raysRef.current.style.transform = "rotate(" + (s.pos * 11 + (now - t0) * 0.002).toFixed(2) + "deg)"
+      if (raysRef.current) raysRef.current.style.transform = "translate3d(0,0,0) rotate(" + (s.pos * 11 + (now - t0) * 0.002).toFixed(2) + "deg)"
       for (let i = 0; i < N; i++) {
         const t = tickRefs.current[i]
         if (!t) continue
@@ -624,10 +696,10 @@ export default function LightwellCaseOrbit({
 
     const onWheel = (e: WheelEvent) => {
       if (s.open >= 0) return
+      if ((e.target as HTMLElement | null)?.closest(".kc-detail")) return
       const k = e.deltaMode === 1 ? 16 : 1
       const dy = clamp((Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * k, -140, 140)
       if (dy === 0) return
-      // Let page scroll continue smoothly when the stage isn't centered or at orbit ends
       const rect = root.getBoundingClientRect()
       const inView = rect.top <= 120 && rect.bottom >= window.innerHeight - 120
       if (!inView) return
@@ -637,40 +709,86 @@ export default function LightwellCaseOrbit({
       if (settled && curIdx === N - 1 && dy > 0) return
       e.preventDefault()
       e.stopPropagation()
-      s.target += dy * 0.0032
+      s.target += dy * 0.0029
       scheduleSnap(dy > 0 ? 1 : -1)
     }
-    // settle on a whole card, committing in the direction of travel once it has moved a little
-    const scheduleSnap = (dir: number) => {
+    const scheduleSnap = (dir: number, delay = 180) => {
       window.clearTimeout(s.snap)
-      s.snap = window.setTimeout(() => { s.target = snapTo(s.target, dir) }, 120)
+      s.snap = window.setTimeout(() => { s.target = snapTo(s.target, dir) }, delay)
     }
     root.addEventListener("wheel", onWheel, { passive: false })
 
     let dragX = 0
+    let dragY = 0
+    let dragTime = 0
+    let velX = 0
     let dragging = false
     let moved = 0
+    let axisLock: "x" | "y" | null = null
     const onDown = (e: PointerEvent) => {
       if (s.open >= 0) return
-      if ((e.target as HTMLElement).closest(".kc-top,.kc-ticks")) return
-      dragging = true; dragX = e.clientX; moved = 0
+      if ((e.target as HTMLElement).closest(".kc-top,.kc-ticks,.kc-detail,.kc-close")) return
+      dragging = true
+      s.dragging = true
+      dragX = e.clientX
+      dragY = e.clientY
+      dragTime = e.timeStamp
+      velX = 0
+      moved = 0
+      axisLock = null
+      window.clearTimeout(s.snap)
     }
     const onMove = (e: PointerEvent) => {
       if (!dragging) return
       const dx = e.clientX - dragX
+      const dy = e.clientY - dragY
+      const dtMs = Math.max(8, e.timeStamp - dragTime)
       dragX = e.clientX
-      moved += Math.abs(dx)
-      if (moved > 6 && dx !== 0) { s.target -= dx * 0.006; scheduleSnap(dx < 0 ? 1 : -1) }
-      s.drag = moved
+      dragY = e.clientY
+      dragTime = e.timeStamp
+      moved += Math.hypot(dx, dy)
+      if (!axisLock && moved > 6) {
+        axisLock = Math.abs(dx) >= Math.abs(dy) ? "x" : "y"
+      }
+      if (axisLock === "x" && dx !== 0) {
+        const gain = lay.narrow ? 0.0068 : 0.0052
+        s.target -= dx * gain
+        velX = velX * 0.55 + (dx / dtMs) * 0.45
+      }
+      s.drag = axisLock === "x" ? moved : 0
     }
-    const onUp = () => { dragging = false; window.setTimeout(() => { s.drag = 0 }, 0) }
+    const finishDrag = () => {
+      if (!dragging) return
+      dragging = false
+      s.dragging = false
+      if (axisLock === "x") {
+        // Momentum flick: strong swipe advances smoothly by a card and settles.
+        const fling = clamp(-velX * 0.45, -1.2, 1.2)
+        if (Math.abs(fling) > 0.16) {
+          s.target = Math.round(s.target + fling)
+        } else {
+          const dir = velX < 0 ? 1 : -1
+          s.target = snapTo(s.target, dir)
+        }
+      }
+      axisLock = null
+      window.setTimeout(() => { s.drag = 0 }, 0)
+    }
     root.addEventListener("pointerdown", onDown)
-    window.addEventListener("pointermove", onMove)
-    window.addEventListener("pointerup", onUp)
+    window.addEventListener("pointermove", onMove, { passive: true })
+    window.addEventListener("pointerup", finishDrag)
+    window.addEventListener("pointercancel", finishDrag)
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && s.open >= 0) { s.open = -1; setOpen(-1) }
-      else if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); step(1) }
+      if (e.key === "Escape" && s.open >= 0) {
+        const prev = s.open
+        s.open = -1
+        setOpen(-1)
+        hitRefs.current[prev]?.focus({ preventScroll: true })
+        return
+      }
+      if (isEditableTarget(e.target)) return
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); step(1) }
       else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); step(-1) }
     }
     root.addEventListener("keydown", onKey)
@@ -684,15 +802,16 @@ export default function LightwellCaseOrbit({
       root.removeEventListener("wheel", onWheel)
       root.removeEventListener("pointerdown", onDown)
       window.removeEventListener("pointermove", onMove)
-      window.removeEventListener("pointerup", onUp)
+      window.removeEventListener("pointerup", finishDrag)
+      window.removeEventListener("pointercancel", finishDrag)
       root.removeEventListener("keydown", onKey)
       root.removeEventListener("scroll", onScroll)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [N])
 
-  const cur = cases[shown] || cases[0]
-  const det = cases[dIdx] || cases[0]
+  const cur = sections[shown] || sections[0]
+  const det = sections[dIdx] || sections[0]
   const chipMove = (e: { nativeEvent: PointerEvent; currentTarget: HTMLElement }) => {
     const chip = e.currentTarget.querySelector(".kc-chip") as HTMLElement | null
     if (chip) { chip.style.left = e.nativeEvent.offsetX + "px"; chip.style.top = e.nativeEvent.offsetY + "px" }
@@ -706,22 +825,22 @@ export default function LightwellCaseOrbit({
       tabIndex={0}
       role="region"
       aria-roledescription="carousel"
-      aria-label="Selected work"
+      aria-label="Portfolio sections"
     >
       <style>{CSS}</style>
 
       <div className="kc-stage">
         <div className="kc-light-wrap" ref={lightRef} aria-hidden="true">
           <div className="kc-bloom" />
-          <div ref={raysRef} style={{ position: "absolute", left: 0, top: 0 }}>
+          <div ref={raysRef} className="kc-rays-wrap">
             <div className="kc-rays" />
             <div className="kc-rays kc-rays2" />
           </div>
           <div className="kc-core" />
         </div>
 
-        {cases.map((c, i) => (
-          <div key={i} className="kc-card" ref={(el) => { cardRefs.current[i] = el }}>
+        {sections.map((c, i) => (
+          <div key={c.title} className="kc-card" ref={(el) => { cardRefs.current[i] = el }}>
             <div className="kc-shade" ref={(el) => { shadeRefs.current[i] = el }} style={{ transform: "translateZ(-60px)" }} />
             {Array.from({ length: NS }, (_, k) => (
               <div
@@ -737,7 +856,7 @@ export default function LightwellCaseOrbit({
                     {c.image ? <img className="kc-img" src={c.image} alt="" draggable={false} style={{ maxWidth: "none", objectPosition: c.focus || "50% 50%" }} /> : <Art c={c} uid={i + "-" + k} />}
                   </div>
                   <div className={"kc-head " + (c.side ? "kc-head-side" : "kc-head-over")}>{c.head}</div>
-                  <div className="kc-badge"><i />{c.client}</div>
+                  <div className="kc-badge"><i />{c.title}</div>
                   <span className="kc-sheen" />
                   <span className="kc-veil" />
                 </div>
@@ -747,22 +866,22 @@ export default function LightwellCaseOrbit({
               type="button"
               className="kc-hit"
               ref={(el) => { hitRefs.current[i] = el }}
-              aria-label={c.client + ", " + c.head + ": open case study"}
+              aria-label={c.title + ": open section"}
               onPointerMove={chipMove}
-              onClick={() => { if (st.current.drag < 6) openCase(i) }}
+              onClick={() => { if (st.current.drag < 8) openSection(i) }}
             >
-              <span className="kc-chip"><i style={{ background: c.frame }} />{c.client}<b>View</b></span>
+              <span className="kc-chip"><i style={{ background: c.frame }} />{c.title}<b>Open</b></span>
             </button>
           </div>
         ))}
       </div>
 
       <div className="kc-top">
-        <a className="kc-brand" href={"mailto:" + email}>
-          <b>{studio}<sup>*</sup></b>
-          <span>Independent design studio</span>
+        <a className="kc-brand" href="#home">
+          <b>{name}<sup>*</sup></b>
+          <span>{subtitle}</span>
         </a>
-        <div className="kc-nav">
+        <div className="kc-nav" inert={open >= 0 ? true : undefined}>
           <button type="button" className="kc-pill kc-round" aria-label={theme === "dark" ? "Switch to light" : "Switch to dark"} onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
             {theme === "dark" ? (
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" /></svg>
@@ -770,52 +889,73 @@ export default function LightwellCaseOrbit({
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" /></svg>
             )}
           </button>
-          <button type="button" className="kc-pill" onClick={() => openCase(active)}>Index<sup>{N}</sup></button>
-          <a className="kc-pill" href={"mailto:" + email}>Contact</a>
+          <button type="button" className="kc-pill" onClick={() => openSection(active)}>Index<sup>{N}</sup></button>
+          {contactIndex >= 0 ? (
+            <button type="button" className="kc-pill" onClick={() => openSection(contactIndex)}>Contact</button>
+          ) : (
+            <a className="kc-pill" href={"mailto:" + email}>Contact</a>
+          )}
         </div>
       </div>
 
-      <button type="button" className="kc-pill kc-round kc-close" aria-label="Close case study" onClick={closeCase}>
+      <button
+        ref={closeBtnRef}
+        type="button"
+        className="kc-pill kc-round kc-close"
+        aria-label="Close section"
+        tabIndex={open < 0 ? -1 : 0}
+        onClick={closeSection}
+      >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
       </button>
 
-      <div className="kc-foot">
+      <div className="kc-foot" inert={open >= 0 ? true : undefined}>
         <div className={"kc-meta " + metaPhase}>
           <div className="kc-count">{pad(shown + 1)} <span>/ {pad(N)}</span></div>
-          <h2 className="kc-title"><i style={{ background: cur.frame }} />{cur.client}</h2>
-          <div className="kc-sub">{cur.line.split(" · ")[1]} <span>· {cur.channels.replace(/ · /g, " · ")} · {cur.year}</span></div>
-          <div className="kc-hint">Scroll to travel · click a card to open</div>
+          <h2 className="kc-title"><i style={{ background: cur.frame }} />{cur.title}</h2>
+          <div className="kc-hint">Scroll or drag to browse · click a card to open</div>
         </div>
-        <div className="kc-ticks" role="group" aria-label="Cases">
-          {cases.map((c, i) => (
-            <button key={i} type="button" className="kc-tick" aria-label={"Go to " + c.client} ref={(el) => { tickRefs.current[i] = el }} style={i === active ? { background: c.frame, opacity: 1 } : undefined} onClick={() => goTo(i)} />
+        <div className="kc-ticks" role="group" aria-label="Sections">
+          {sections.map((c, i) => (
+            <button
+              key={c.title}
+              type="button"
+              className="kc-tick"
+              aria-label={"Go to " + c.title}
+              tabIndex={open >= 0 ? -1 : 0}
+              ref={(el) => { tickRefs.current[i] = el }}
+              style={i === active ? { background: c.frame, opacity: 1 } : undefined}
+              onClick={() => goTo(i)}
+            />
           ))}
         </div>
       </div>
 
-      <div className={"kc-detail" + (dOn ? " kc-d-on" : "")} ref={detailRef} aria-live="polite" aria-hidden={open < 0}>
-        <div className="kc-eyebrow"><i style={{ background: det.frame }} />Case {pad(dIdx + 1)} / {pad(N)} · {det.year}</div>
-        <h3 className="kc-h2">{det.client}</h3>
-        <p className="kc-tag">{det.line.split(" · ")[1]}</p>
-        <p className="kc-desc">{det.desc}</p>
-        <div className="kc-stats">
-          <div><b><CountUp value={det.stat1[0]} run={dOn} /></b><span>{det.stat1[1]}</span></div>
-          <div><b><CountUp value={det.stat2[0]} run={dOn} /></b><span>{det.stat2[1]}</span></div>
-        </div>
-        <ul className="kc-rows">
-          <li><span>Role</span>{det.role}</li>
-          <li><span>Channels</span>{det.channels}</li>
-        </ul>
-        <div className="kc-actions">
-          <a className="kc-pill kc-cta" href={"mailto:" + email}>Full case study <span aria-hidden="true">↗</span></a>
+      <div
+        className={"kc-detail" + (dOn ? " kc-d-on" : "")}
+        ref={detailRef}
+        aria-live="polite"
+        aria-hidden={open < 0}
+        inert={open < 0 ? true : undefined}
+      >
+        <div className="kc-dhead">
+          <h3 className="kc-h2"><i style={{ background: det.frame }} />{det.title}</h3>
           <div className="kc-arrows">
-            <button type="button" className="kc-pill kc-round" aria-label="Previous case" onClick={() => step(-1)}>
+            <button type="button" className="kc-pill kc-round" aria-label="Previous section" onClick={() => step(-1)}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
             </button>
-            <button type="button" className="kc-pill kc-round" aria-label="Next case" onClick={() => step(1)}>
+            <button type="button" className="kc-pill kc-round" aria-label="Next section" onClick={() => step(1)}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5l7 7-7 7" /></svg>
             </button>
           </div>
+        </div>
+        <div
+          ref={scrollRef}
+          className="kc-scroll"
+          data-lenis-prevent
+          onWheel={(e) => e.stopPropagation()}
+        >
+          {det.content}
         </div>
       </div>
     </div>
