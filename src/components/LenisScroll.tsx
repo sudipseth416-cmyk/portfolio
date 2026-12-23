@@ -15,12 +15,13 @@ export default function LenisScroll() {
       touchMultiplier: 1.5,
     });
 
+    let rafId = 0;
     function raf(time: number) {
       lenis.raf(time);
-      requestAnimationFrame(raf);
+      rafId = requestAnimationFrame(raf);
     }
 
-    requestAnimationFrame(raf);
+    rafId = requestAnimationFrame(raf);
 
     // Dynamic handling of anchor links
     const handleAnchorClick = (e: MouseEvent) => {
@@ -39,6 +40,7 @@ export default function LenisScroll() {
     document.addEventListener('click', handleAnchorClick);
 
     return () => {
+      cancelAnimationFrame(rafId);
       lenis.destroy();
       document.removeEventListener('click', handleAnchorClick);
     };
