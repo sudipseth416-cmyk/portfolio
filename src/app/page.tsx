@@ -1,4 +1,5 @@
 import WavingPortfolioLanding from "@/components/ui/waving-portfolio-landing";
+import LightwellCaseOrbit from "@/components/ui/lightwell-case-orbit";
 import About from "@/components/About";
 import Skills from "@/components/Skills";
 import Projects from "@/components/Projects";
@@ -20,6 +21,16 @@ export default function Home() {
           title="Sudip Seth — Portfolio"
           signature="SU/DIP"
           greeting="Hi there!"
+        />
+      </section>
+
+      {/* Orbit Case Showcase Section */}
+      <section id="showcase" className="relative z-10 w-full">
+        <LightwellCaseOrbit
+          studio="Sudip Seth"
+          email="sudipseth416@gmail.com"
+          defaultTheme="dark"
+          height="100svh"
         />
       </section>
 
