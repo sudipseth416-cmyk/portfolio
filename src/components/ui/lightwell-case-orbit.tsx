@@ -702,6 +702,14 @@ export default function LightwellCaseOrbit({
     let lastCardIdx = 0
     let edgeReachedAt = 0
 
+    const scheduleSnap = (dir: number, minTarget?: number, delay = 180) => {
+      window.clearTimeout(s.snap)
+      s.snap = window.setTimeout(() => {
+        const next = snapTo(s.target, dir)
+        s.target = minTarget !== undefined ? Math.max(minTarget, next) : next
+      }, delay)
+    }
+
     const onWheel = (e: WheelEvent) => {
       if (s.open >= 0) return
       if ((e.target as HTMLElement | null)?.closest(".kc-detail")) return
@@ -715,7 +723,7 @@ export default function LightwellCaseOrbit({
 
       const rect = root.getBoundingClientRect()
 
-      // Horizontal wheel / trackpad swipe always browses the orbit while visible.
+      // Horizontal wheel / trackpad swipe browses the orbit while visible.
       if (isHoriz) {
         if (rect.bottom < 80 || rect.top > window.innerHeight - 80) return
         e.preventDefault()
@@ -725,8 +733,7 @@ export default function LightwellCaseOrbit({
         return
       }
 
-      // If the page is mid-scroll back to the landing page or footer, never hijack wheel
-      // or spin cards at the same time.
+      // If already scrolling back up to the landing page, don't spin cards at the same time.
       if (now < leavingUntil) return
 
       // Only capture vertical wheel when the orbit fills the viewport cleanly (no sliver).
@@ -739,32 +746,37 @@ export default function LightwellCaseOrbit({
         edgeReachedAt = now
       }
 
-      const settled = Math.abs(s.target - s.pos) < 0.16
-      const atStart = curIdx === 0 && s.target <= 0.05
-      const atEnd = curIdx === N - 1 && s.target >= N - 1.05
-      const edgeReady = now - edgeReachedAt > 280
-
-      if (settled && atStart && dy < 0 && edgeReady) {
-        leavingUntil = now + 550
-        return
-      }
-      if (settled && atEnd && dy > 0 && edgeReady) {
-        leavingUntil = now + 550
+      // Downward scrolling always cycles continuously through all cards and repeats.
+      if (dy > 0) {
+        if (Math.abs(rect.top) > 1) {
+          window.scrollTo({ top: Math.round(window.scrollY + rect.top), behavior: "instant" })
+        }
+        e.preventDefault()
+        e.stopPropagation()
+        s.target += dy * 0.0029
+        scheduleSnap(1)
         return
       }
 
-      // Snap flush to top on first capture so no landing-page sliver peeks above the header.
+      // Upward scrolling moves back toward the starting card (index 0) and locks there;
+      // scrolling up again from the starting card returns cleanly to the landing page.
+      const cycleFloor = curIdx === 0 ? Math.round(s.pos) : Math.floor(s.pos / N) * N
+      const settledAtStart = curIdx === 0 && Math.abs(s.target - cycleFloor) < 0.08 && Math.abs(s.pos - cycleFloor) < 0.18
+      const edgeReady = now - edgeReachedAt > 250
+
+      if (settledAtStart && edgeReady) {
+        s.target = cycleFloor
+        leavingUntil = now + 600
+        return
+      }
+
       if (Math.abs(rect.top) > 1) {
         window.scrollTo({ top: Math.round(window.scrollY + rect.top), behavior: "instant" })
       }
       e.preventDefault()
       e.stopPropagation()
-      s.target += dy * 0.0029
-      scheduleSnap(dy > 0 ? 1 : -1)
-    }
-    const scheduleSnap = (dir: number, delay = 180) => {
-      window.clearTimeout(s.snap)
-      s.snap = window.setTimeout(() => { s.target = snapTo(s.target, dir) }, delay)
+      s.target = Math.max(cycleFloor, s.target + dy * 0.0029)
+      scheduleSnap(-1, cycleFloor)
     }
     root.addEventListener("wheel", onWheel, { passive: false })
 
