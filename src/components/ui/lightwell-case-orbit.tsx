@@ -254,18 +254,22 @@ const CSS =
   ".kc-round svg{width:calc(var(--kc-s)*15px);height:calc(var(--kc-s)*15px);display:block}" +
   ".kc-close{position:absolute;right:var(--kc-gut);top:calc(env(safe-area-inset-top,0px) + var(--kc-s)*22px);z-index:40;opacity:0;pointer-events:none;transform:scale(.85);transition:opacity .35s cubic-bezier(.22,1,.36,1) .08s,transform .35s cubic-bezier(.22,1,.36,1) .08s}" +
   ".kc-open-on .kc-close{opacity:1;pointer-events:auto;transform:none}" +
-  ".kc-foot{position:absolute;left:var(--kc-gut);right:var(--kc-gut);bottom:calc(env(safe-area-inset-bottom,0px) + var(--kc-s)*30px);z-index:20;display:flex;align-items:flex-end;justify-content:space-between;pointer-events:none;transition:opacity .35s cubic-bezier(.22,1,.36,1) .08s,transform .35s cubic-bezier(.22,1,.36,1) .08s}" +
+  ".kc-foot{position:absolute;left:var(--kc-gut);right:var(--kc-gut);bottom:calc(env(safe-area-inset-bottom,0px) + 68px);z-index:20;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;pointer-events:none;transition:opacity .35s cubic-bezier(.22,1,.36,1) .08s,transform .35s cubic-bezier(.22,1,.36,1) .08s}" +
   ".kc-open-on .kc-foot{opacity:0;transform:translateY(10px);transition:opacity .2s ease,transform .2s ease}" +
-  ".kc-meta{display:flex;flex-direction:column;gap:calc(var(--kc-s)*6px);transition:opacity .2s ease,transform .2s ease}" +
+  ".kc-meta{display:flex;flex-direction:column;gap:calc(var(--kc-s)*6px);transition:opacity .2s ease,transform .2s ease;min-width:0}" +
   ".kc-meta.kc-swap{opacity:0;transform:translateY(8px);transition-duration:.16s}" +
   ".kc-meta.kc-in{transition:opacity .35s cubic-bezier(.22,1,.36,1),transform .35s cubic-bezier(.22,1,.36,1)}" +
   ".kc-count{font-size:calc(var(--kc-s)*10.5px);font-weight:700;letter-spacing:.04em;font-variant-numeric:tabular-nums}" +
   ".kc-count span{color:var(--kc-dim);font-weight:500}" +
-  ".kc-title{display:flex;align-items:center;gap:calc(var(--kc-s)*12px);font-family:Impact,'Arial Narrow Bold','Haettenschweiler',sans-serif;font-weight:400;font-size:calc(var(--kc-s)*92px);line-height:.95;letter-spacing:-.005em;margin:0}" +
-  ".kc-title i{width:calc(var(--kc-s)*14px);height:calc(var(--kc-s)*14px);border-radius:50%;display:block;flex:none;align-self:center;margin-top:calc(var(--kc-s)*10px)}" +
-  ".kc-hint{display:flex;align-items:center;gap:calc(var(--kc-s)*10px);font-size:calc(var(--kc-s)*10px);color:var(--kc-dim);margin-top:calc(var(--kc-s)*8px)}" +
-  ".kc-hint:before{content:'';width:calc(var(--kc-s)*18px);height:1px;background:currentColor;display:block}" +
+  ".kc-title{display:flex;align-items:center;gap:calc(var(--kc-s)*12px);font-family:Impact,'Arial Narrow Bold','Haettenschweiler',sans-serif;font-weight:400;font-size:clamp(38px,calc(var(--kc-s)*82px),84px);line-height:.95;letter-spacing:-.005em;margin:0}" +
+  ".kc-title i{width:calc(var(--kc-s)*13px);height:calc(var(--kc-s)*13px);border-radius:50%;display:block;flex:none;align-self:center;margin-top:calc(var(--kc-s)*6px)}" +
+  ".kc-hint{display:flex;align-items:center;gap:calc(var(--kc-s)*10px);font-size:calc(var(--kc-s)*10px);color:var(--kc-dim);margin-top:calc(var(--kc-s)*6px)}" +
+  ".kc-hint:before{content:'';width:calc(var(--kc-s)*18px);height:1px;background:currentColor;display:block;flex:none}" +
+  ".kc-hint-m{display:none}" +
+  ".kc-controls{display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:auto;flex:none}" +
+  ".kc-step-row{display:flex;align-items:center;gap:6px}" +
   ".kc-ticks{display:flex;align-items:flex-end;gap:calc(var(--kc-s)*7px);height:calc(var(--kc-s)*24px);pointer-events:auto}" +
+  "@media (max-width:768px){.kc-foot{bottom:calc(env(safe-area-inset-bottom,0px) + 28px);right:calc(var(--kc-gut) + 68px)}.kc-hint-d{display:none}.kc-hint-m{display:inline}.kc-controls{gap:8px}}" +
   ".kc-tick{width:2px;height:calc(var(--kc-s)*8px);background:var(--kc-dim);opacity:.55;border-radius:1px;padding:0;border:0;position:relative;cursor:pointer;transform-origin:50% 100%}" +
   ".kc-tick:before{content:'';position:absolute;left:-5px;right:-5px;top:-10px;bottom:-4px}" +
   ".kc-detail{position:absolute;z-index:25;display:flex;flex-direction:column;overflow:hidden;pointer-events:none;visibility:hidden;opacity:0;transform:translate3d(0,16px,0);transition:opacity .22s cubic-bezier(.22,1,.36,1),transform .28s cubic-bezier(.22,1,.36,1),visibility 0s linear .24s;user-select:text;-webkit-user-select:text;will-change:transform,opacity}" +
@@ -540,12 +544,12 @@ export default function LightwellCaseOrbit({
       }
       Object.assign(lay, { cw, ch, gut, narrow, top })
       const ex = narrow ? 0 : Math.max(0, sv / Math.min(w / 1440, h / 820) - 1)
-      const activeW = narrow ? Math.min(w * 0.52, cw * 0.85) : Math.min(w * 0.29, h * 0.52) / (1 + ex)
+      const activeW = narrow ? Math.min(w * 0.52, cw * 0.85) : Math.min(w * 0.27, h * 0.46) / (1 + ex)
       lay.sc = activeW / cw
-      const d0 = narrow ? Math.min(w * 0.24, h * 0.19) : Math.min(w * 0.155, h * 0.27) / (1 + ex * 0.6)
+      const d0 = narrow ? Math.min(w * 0.23, h * 0.18) : Math.min(w * 0.145, h * 0.225) / (1 + ex * 0.6)
       lay.reach = d0
-      lay.cx = w * (narrow ? 0.56 : 0.555 + 0.25 * ex)
-      lay.cy = h * (narrow ? 0.46 : 0.54)
+      lay.cx = w * (narrow ? 0.55 : 0.55 + 0.22 * ex)
+      lay.cy = h * (narrow ? 0.44 : 0.46)
       root.style.setProperty("--kc-cw", cw.toFixed(1) + "px")
       root.style.setProperty("--kc-ch", ch.toFixed(1) + "px")
       root.style.setProperty("--kc-s", sv.toFixed(3))
@@ -694,19 +698,65 @@ export default function LightwellCaseOrbit({
     }
     raf = requestAnimationFrame(frame)
 
+    let leavingUntil = 0
+    let lastCardIdx = 0
+    let edgeReachedAt = 0
+
     const onWheel = (e: WheelEvent) => {
       if (s.open >= 0) return
       if ((e.target as HTMLElement | null)?.closest(".kc-detail")) return
+      const now = e.timeStamp
       const k = e.deltaMode === 1 ? 16 : 1
-      const dy = clamp((Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * k, -140, 140)
+      const rawX = e.deltaX * k
+      const rawY = e.deltaY * k
+      const isHoriz = Math.abs(rawX) > Math.abs(rawY)
+      const dy = clamp((isHoriz ? rawX : rawY), -140, 140)
       if (dy === 0) return
+
       const rect = root.getBoundingClientRect()
-      const inView = rect.top <= 120 && rect.bottom >= window.innerHeight - 120
-      if (!inView) return
+
+      // Horizontal wheel / trackpad swipe always browses the orbit while visible.
+      if (isHoriz) {
+        if (rect.bottom < 80 || rect.top > window.innerHeight - 80) return
+        e.preventDefault()
+        e.stopPropagation()
+        s.target += dy * 0.0032
+        scheduleSnap(dy > 0 ? 1 : -1)
+        return
+      }
+
+      // If the page is mid-scroll back to the landing page or footer, never hijack wheel
+      // or spin cards at the same time.
+      if (now < leavingUntil) return
+
+      // Only capture vertical wheel when the orbit fills the viewport cleanly (no sliver).
+      const parked = Math.abs(rect.top) <= 20
+      if (!parked) return
+
       const curIdx = ((Math.round(s.pos) % N) + N) % N
-      const settled = Math.abs(s.target - s.pos) < 0.18
-      if (settled && curIdx === 0 && dy < 0) return
-      if (settled && curIdx === N - 1 && dy > 0) return
+      if (curIdx !== lastCardIdx) {
+        lastCardIdx = curIdx
+        edgeReachedAt = now
+      }
+
+      const settled = Math.abs(s.target - s.pos) < 0.16
+      const atStart = curIdx === 0 && s.target <= 0.05
+      const atEnd = curIdx === N - 1 && s.target >= N - 1.05
+      const edgeReady = now - edgeReachedAt > 280
+
+      if (settled && atStart && dy < 0 && edgeReady) {
+        leavingUntil = now + 550
+        return
+      }
+      if (settled && atEnd && dy > 0 && edgeReady) {
+        leavingUntil = now + 550
+        return
+      }
+
+      // Snap flush to top on first capture so no landing-page sliver peeks above the header.
+      if (Math.abs(rect.top) > 1) {
+        window.scrollTo({ top: Math.round(window.scrollY + rect.top), behavior: "instant" })
+      }
       e.preventDefault()
       e.stopPropagation()
       s.target += dy * 0.0029
@@ -718,6 +768,7 @@ export default function LightwellCaseOrbit({
     }
     root.addEventListener("wheel", onWheel, { passive: false })
 
+    // Mouse pointer drag (desktop)
     let dragX = 0
     let dragY = 0
     let dragTime = 0
@@ -725,35 +776,36 @@ export default function LightwellCaseOrbit({
     let dragging = false
     let moved = 0
     let axisLock: "x" | "y" | null = null
-    const onDown = (e: PointerEvent) => {
-      if (s.open >= 0) return
-      if ((e.target as HTMLElement).closest(".kc-top,.kc-ticks,.kc-detail,.kc-close")) return
+    const startDrag = (x: number, y: number, ts: number) => {
       dragging = true
       s.dragging = true
-      dragX = e.clientX
-      dragY = e.clientY
-      dragTime = e.timeStamp
+      dragX = x
+      dragY = y
+      dragTime = ts
       velX = 0
       moved = 0
       axisLock = null
       window.clearTimeout(s.snap)
     }
-    const onMove = (e: PointerEvent) => {
+    const moveDrag = (x: number, y: number, ts: number, onHorizontal?: () => void) => {
       if (!dragging) return
-      const dx = e.clientX - dragX
-      const dy = e.clientY - dragY
-      const dtMs = Math.max(8, e.timeStamp - dragTime)
-      dragX = e.clientX
-      dragY = e.clientY
-      dragTime = e.timeStamp
+      const dx = x - dragX
+      const dy = y - dragY
+      const dtMs = Math.max(8, ts - dragTime)
+      dragX = x
+      dragY = y
+      dragTime = ts
       moved += Math.hypot(dx, dy)
-      if (!axisLock && moved > 6) {
-        axisLock = Math.abs(dx) >= Math.abs(dy) ? "x" : "y"
+      if (!axisLock && moved > 10) {
+        axisLock = Math.abs(dx) * 1.15 >= Math.abs(dy) ? "x" : "y"
       }
-      if (axisLock === "x" && dx !== 0) {
-        const gain = lay.narrow ? 0.0068 : 0.0052
-        s.target -= dx * gain
-        velX = velX * 0.55 + (dx / dtMs) * 0.45
+      if (axisLock === "x") {
+        onHorizontal?.()
+        if (dx !== 0) {
+          const gain = lay.narrow ? 0.0072 : 0.0052
+          s.target -= dx * gain
+          velX = velX * 0.5 + (dx / dtMs) * 0.5
+        }
       }
       s.drag = axisLock === "x" ? moved : 0
     }
@@ -762,9 +814,8 @@ export default function LightwellCaseOrbit({
       dragging = false
       s.dragging = false
       if (axisLock === "x") {
-        // Momentum flick: strong swipe advances smoothly by a card and settles.
         const fling = clamp(-velX * 0.45, -1.2, 1.2)
-        if (Math.abs(fling) > 0.16) {
+        if (Math.abs(fling) > 0.14) {
           s.target = Math.round(s.target + fling)
         } else {
           const dir = velX < 0 ? 1 : -1
@@ -774,10 +825,42 @@ export default function LightwellCaseOrbit({
       axisLock = null
       window.setTimeout(() => { s.drag = 0 }, 0)
     }
+
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return
+      if (s.open >= 0) return
+      if ((e.target as HTMLElement).closest(".kc-top,.kc-ticks,.kc-controls,.kc-detail,.kc-close")) return
+      startDrag(e.clientX, e.clientY, e.timeStamp)
+    }
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return
+      moveDrag(e.clientX, e.clientY, e.timeStamp)
+    }
+
+    // Dedicated touch listeners (mobile) so horizontal swipes browse cards reliably
+    // without browser scroll cancellation, while vertical swipes still scroll the page smoothly.
+    const onTouchStart = (e: TouchEvent) => {
+      if (s.open >= 0 || e.touches.length !== 1) return
+      if ((e.target as HTMLElement).closest(".kc-top,.kc-ticks,.kc-controls,.kc-detail,.kc-close")) return
+      const t = e.touches[0]
+      startDrag(t.clientX, t.clientY, e.timeStamp)
+    }
+    const onTouchMove = (e: TouchEvent) => {
+      if (!dragging || e.touches.length !== 1) return
+      const t = e.touches[0]
+      moveDrag(t.clientX, t.clientY, e.timeStamp, () => {
+        if (e.cancelable) e.preventDefault()
+      })
+    }
+
     root.addEventListener("pointerdown", onDown)
     window.addEventListener("pointermove", onMove, { passive: true })
     window.addEventListener("pointerup", finishDrag)
     window.addEventListener("pointercancel", finishDrag)
+    root.addEventListener("touchstart", onTouchStart, { passive: true })
+    root.addEventListener("touchmove", onTouchMove, { passive: false })
+    root.addEventListener("touchend", finishDrag)
+    root.addEventListener("touchcancel", finishDrag)
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" && s.open >= 0) {
@@ -804,6 +887,10 @@ export default function LightwellCaseOrbit({
       window.removeEventListener("pointermove", onMove)
       window.removeEventListener("pointerup", finishDrag)
       window.removeEventListener("pointercancel", finishDrag)
+      root.removeEventListener("touchstart", onTouchStart)
+      root.removeEventListener("touchmove", onTouchMove)
+      root.removeEventListener("touchend", finishDrag)
+      root.removeEventListener("touchcancel", finishDrag)
       root.removeEventListener("keydown", onKey)
       root.removeEventListener("scroll", onScroll)
     }
@@ -878,7 +965,7 @@ export default function LightwellCaseOrbit({
 
       <div className="kc-top">
         <a className="kc-brand" href="#home">
-          <b>{name}<sup>*</sup></b>
+          <b>{name}</b>
           <span>{subtitle}</span>
         </a>
         <div className="kc-nav" inert={open >= 0 ? true : undefined}>
@@ -913,21 +1000,46 @@ export default function LightwellCaseOrbit({
         <div className={"kc-meta " + metaPhase}>
           <div className="kc-count">{pad(shown + 1)} <span>/ {pad(N)}</span></div>
           <h2 className="kc-title"><i style={{ background: cur.frame }} />{cur.title}</h2>
-          <div className="kc-hint">Scroll or drag to browse · click a card to open</div>
+          <div className="kc-hint">
+            <span className="kc-hint-d">Scroll or drag to browse · click a card to open</span>
+            <span className="kc-hint-m">Swipe or tap arrows · tap a card</span>
+          </div>
         </div>
-        <div className="kc-ticks" role="group" aria-label="Sections">
-          {sections.map((c, i) => (
+        <div className="kc-controls">
+          <div className="kc-step-row">
             <button
-              key={c.title}
               type="button"
-              className="kc-tick"
-              aria-label={"Go to " + c.title}
+              className="kc-pill kc-round"
+              aria-label="Previous section"
               tabIndex={open >= 0 ? -1 : 0}
-              ref={(el) => { tickRefs.current[i] = el }}
-              style={i === active ? { background: c.frame, opacity: 1 } : undefined}
-              onClick={() => goTo(i)}
-            />
-          ))}
+              onClick={() => step(-1)}
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
+            </button>
+            <button
+              type="button"
+              className="kc-pill kc-round"
+              aria-label="Next section"
+              tabIndex={open >= 0 ? -1 : 0}
+              onClick={() => step(1)}
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5l7 7-7 7" /></svg>
+            </button>
+          </div>
+          <div className="kc-ticks" role="group" aria-label="Sections">
+            {sections.map((c, i) => (
+              <button
+                key={c.title}
+                type="button"
+                className="kc-tick"
+                aria-label={"Go to " + c.title}
+                tabIndex={open >= 0 ? -1 : 0}
+                ref={(el) => { tickRefs.current[i] = el }}
+                style={i === active ? { background: c.frame, opacity: 1 } : undefined}
+                onClick={() => goTo(i)}
+              />
+            ))}
+          </div>
         </div>
       </div>
 
