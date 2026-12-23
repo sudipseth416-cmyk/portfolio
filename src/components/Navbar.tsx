@@ -18,7 +18,12 @@ export default function Navbar() {
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > window.innerHeight * 0.75);
+      const aboutEl = document.getElementById('about');
+      if (aboutEl) {
+        setIsScrolled(aboutEl.getBoundingClientRect().top <= 120);
+      } else {
+        setIsScrolled(window.scrollY > window.innerHeight * 1.75);
+      }
     };
 
     handleScroll();
