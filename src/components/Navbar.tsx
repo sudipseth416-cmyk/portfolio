@@ -18,9 +18,10 @@ export default function Navbar() {
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+      setIsScrolled(window.scrollY > window.innerHeight * 0.75);
     };
 
+    handleScroll();
     window.addEventListener('scroll', handleScroll);
 
     // Intersection Observer to highlight active nav item
@@ -54,8 +55,8 @@ export default function Navbar() {
     <nav
       className={`fixed top-0 left-0 z-50 w-full transition-all duration-500 ${
         isScrolled
-          ? 'py-4 bg-[#030712]/50 backdrop-blur-md border-b border-white/5'
-          : 'py-6 bg-transparent'
+          ? 'py-4 bg-[#030712]/70 backdrop-blur-md border-b border-white/5 opacity-100 translate-y-0 pointer-events-auto'
+          : 'py-6 bg-transparent opacity-0 -translate-y-4 pointer-events-none'
       }`}
     >
       <div className="mx-auto max-w-7xl px-6 flex items-center justify-between">
