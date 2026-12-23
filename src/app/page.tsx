@@ -1,4 +1,4 @@
-import Hero from "@/components/Hero";
+import WavingPortfolioLanding from "@/components/ui/waving-portfolio-landing";
 import About from "@/components/About";
 import Skills from "@/components/Skills";
 import Projects from "@/components/Projects";
@@ -8,8 +8,20 @@ import Contact from "@/components/Contact";
 export default function Home() {
   return (
     <div className="flex flex-col w-full">
-      {/* Hero Intro Section */}
-      <Hero />
+      {/* Poster Landing Intro Section */}
+      <section id="home" className="relative z-10 w-full">
+        <WavingPortfolioLanding
+          name="Sudip Seth"
+          year="2026"
+          roles={["Frontend Developer", "AI Enthusiast"]}
+          lettersLeft={["P", "F"]}
+          giantLetter="O"
+          lettersRight={["RT", "LIO"]}
+          title="Sudip Seth — Portfolio"
+          signature="SU/DIP"
+          greeting="Hi there!"
+        />
+      </section>
 
       {/* About Biography Section */}
       <About />
