@@ -1,11 +1,14 @@
 "use client"
 
 import { type ReactElement, type ReactNode, useEffect, useRef, useState } from "react"
+import { AnimatePresence, MotionConfig, motion } from "framer-motion"
 import About from "@/components/About"
 import Skills from "@/components/Skills"
 import Projects from "@/components/Projects"
 import Experience from "@/components/Experience"
+import Achievements from "@/components/Achievements"
 import Contact from "@/components/Contact"
+import { AccentRule, EDITORIAL_EASE, SPRING_SNAPPY, ScrollProgressContext, ScrollRootContext } from "@/components/ui/section-motion"
 
 /* ------------------------------------------------------------------ data */
 
@@ -16,8 +19,14 @@ export type OrbitSection = {
   title: string
   /** Short poster headline drawn on the card artwork. */
   head: string
+  /** Concise subtitle shown in the open section rail. */
+  tagline?: string
   /** Card frame background colour. */
   frame: string
+  /** Accessible accent ink for dark-mode panel text/icons. */
+  accentDark?: string
+  /** Accessible accent ink for light-mode panel text/icons. */
+  accentLight?: string
   /** Artwork gradient start colour. */
   from: string
   /** Artwork gradient end colour. */
@@ -32,8 +41,16 @@ export type OrbitSection = {
   side: boolean
   /** Optional photo (URL or data URI). Without one the card draws its own poster art. */
   image?: string
+  /** Optional slideshow of photos crossfading inside the card banner. */
+  images?: string[]
+  /** Per-slide object-position values matching `images`. */
+  imageFocuses?: string[]
+  /** Slide interval in milliseconds (defaults to 7000). */
+  imageInterval?: number
   /** object-position for the photo, e.g. "50% 30%". */
   focus?: string
+  /** True keeps the section header/hero pinned on desktop while inner chapters scroll. */
+  pinned?: boolean
   /** Any React component or element rendered inside the opened panel. */
   content: ReactNode
 }
@@ -43,61 +60,105 @@ export const PORTFOLIO_SECTIONS: OrbitSection[] = [
   {
     title: "About",
     head: "My story",
+    tagline: "Identity, education & philosophy",
     frame: "#6a3df0",
+    accentDark: "#a78bfa",
+    accentLight: "#5b21b6",
     from: "#ff9f1c",
     to: "#e8268f",
     ink: "#f2ecff",
     hot: "#1b1055",
     kind: "bust",
     side: true,
+    pinned: true,
+    images: ["/img1.jpeg", "/img2.jpeg", "/img3.jpeg", "/img4.jpeg", "/img5.jpeg"],
+    imageFocuses: ["50% 34%", "50% 34%", "50% 18%", "46% 36%", "48% 30%"],
+    imageInterval: 7000,
     content: <About embedded />,
   },
   {
     title: "Skills",
     head: "Tech stack",
+    tagline: "Languages, frameworks & core CS",
     frame: "#18c3d6",
+    accentDark: "#22d3ee",
+    accentLight: "#0e7490",
     from: "#c9f7ff",
     to: "#14a0c9",
     ink: "#022a33",
     hot: "#022a33",
     kind: "dots",
     side: false,
+    image: "/techstack-banner.jpg",
+    focus: "68% 50%",
     content: <Skills embedded />,
   },
   {
     title: "Projects",
     head: "Built work",
+    tagline: "AI systems, awards & live apps",
     frame: "#e5241d",
+    accentDark: "#fb7185",
+    accentLight: "#b91c1c",
     from: "#ff5a3c",
     to: "#8f0d0d",
     ink: "#fff3ea",
     hot: "#ffd2b8",
     kind: "disc",
     side: false,
+    image: "/projects-banner.jpg",
+    focus: "52% 48%",
     content: <Projects embedded />,
   },
   {
     title: "Experience",
     head: "Timeline",
+    tagline: "Leadership, roles & milestones",
     frame: "#f5d90a",
+    accentDark: "#facc15",
+    accentLight: "#b45309",
     from: "#fff2a8",
     to: "#e08a1e",
     ink: "#1a1300",
     hot: "#6b2a00",
     kind: "stripes",
     side: true,
+    image: "/experience-banner.jpg",
+    focus: "52% 52%",
     content: <Experience embedded />,
+  },
+  {
+    title: "Achievements",
+    head: "Honors",
+    tagline: "Hackathons, awards & scholars",
+    frame: "#2b6ef5",
+    accentDark: "#60a5fa",
+    accentLight: "#1d4ed8",
+    from: "#7dd3fc",
+    to: "#1d4ed8",
+    ink: "#f4f8ff",
+    hot: "#0b1e5b",
+    kind: "burst",
+    side: false,
+    image: "/achievements-banner.jpg",
+    focus: "62% 50%",
+    content: <Achievements embedded />,
   },
   {
     title: "Contact",
     head: "Say hello",
+    tagline: "Availability, email & message",
     frame: "#14b86a",
+    accentDark: "#34d399",
+    accentLight: "#047857",
     from: "#d6ffc4",
     to: "#1f9e5b",
     ink: "#04210f",
     hot: "#04210f",
     kind: "waves",
     side: true,
+    image: "/contact-banner.jpg",
+    focus: "50% 50%",
     content: <Contact embedded />,
   },
 ]
@@ -205,9 +266,17 @@ function Art({ c, uid }: { c: OrbitSection; uid: string }) {
 /* ------------------------------------------------------------------ css */
 
 const CSS =
-  ".kc-root{position:relative;width:100%;overflow:hidden;isolation:isolate;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--kc-bg);color:var(--kc-fg);transition:background-color .7s ease,color .7s ease;outline:none;user-select:none;-webkit-user-select:none;touch-action:pan-y;--kc-gut:clamp(16px,3.2vw,48px)}" +
-  ".kc-dark{--kc-bg:#050507;--kc-fg:#f4f2ee;--kc-dim:rgba(244,242,238,.55);--kc-pill:rgba(255,255,255,.09);--kc-pillb:rgba(255,255,255,.16);--kc-btn:#f4f2ee;--kc-btnfg:#0b0b0d;--kc-ray:rgba(255,255,255,.5);--kc-glow:rgba(255,255,255,.95)}" +
-  ".kc-light{--kc-bg:#e9e8e5;--kc-fg:#0d0d0f;--kc-dim:rgba(13,13,15,.55);--kc-pill:rgba(255,255,255,.7);--kc-pillb:rgba(0,0,0,.08);--kc-btn:#0d0d0f;--kc-btnfg:#f4f2ee;--kc-ray:rgba(255,255,255,.95);--kc-glow:rgba(255,255,255,1)}" +
+  ".kc-root{position:relative;width:100%;overflow:hidden;isolation:isolate;font-family:var(--font-sans-display),system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--kc-bg);color:var(--kc-fg);transition:background-color .7s ease,color .7s ease;outline:none;user-select:none;-webkit-user-select:none;touch-action:pan-y;--kc-gut:clamp(16px,3.2vw,48px)}" +
+  ".kc-dark{--kc-bg:#050507;--kc-fg:#f4f2ee;--kc-dim:rgba(244,242,238,.58);--kc-pill:rgba(255,255,255,.09);--kc-pillb:rgba(255,255,255,.16);--kc-btn:#f4f2ee;--kc-btnfg:#0b0b0d;--kc-ray:rgba(255,255,255,.5);--kc-glow:rgba(255,255,255,.95);--pf-panel-bg:rgba(12,13,18,.90);--pf-surface:rgba(255,255,255,.048);--pf-surface-strong:rgba(255,255,255,.085);--pf-surface-hover:rgba(255,255,255,.10);--pf-border:rgba(255,255,255,.11);--pf-border-strong:rgba(255,255,255,.22);--pf-text:#f5f4f0;--pf-text-secondary:rgba(245,244,240,.78);--pf-muted:rgba(245,244,240,.56);--pf-subtle:rgba(245,244,240,.36);--pf-chip-bg:rgba(255,255,255,.065);--pf-input-bg:rgba(255,255,255,.055);--pf-contrast-bg:#f5f4f0;--pf-contrast-fg:#0b0b0e;--pf-shadow:0 24px 52px -24px rgba(0,0,0,.85);--pf-invert-icon:invert(1)}" +
+  ".kc-light{--kc-bg:#e9e8e5;--kc-fg:#0d0d0f;--kc-dim:rgba(13,13,15,.58);--kc-pill:rgba(255,255,255,.78);--kc-pillb:rgba(0,0,0,.1);--kc-btn:#0d0d0f;--kc-btnfg:#f4f2ee;--kc-ray:rgba(255,255,255,.95);--kc-glow:rgba(255,255,255,1);--pf-panel-bg:rgba(252,251,248,.93);--pf-surface:rgba(255,255,255,.84);--pf-surface-strong:rgba(255,255,255,.96);--pf-surface-hover:#ffffff;--pf-border:rgba(13,13,16,.11);--pf-border-strong:rgba(13,13,16,.20);--pf-text:#0d0d10;--pf-text-secondary:rgba(13,13,16,.76);--pf-muted:rgba(13,13,16,.56);--pf-subtle:rgba(13,13,16,.38);--pf-chip-bg:rgba(13,13,16,.06);--pf-input-bg:rgba(255,255,255,.96);--pf-contrast-bg:#0d0d10;--pf-contrast-fg:#f5f4f0;--pf-shadow:0 20px 44px -24px rgba(13,13,16,.22);--pf-invert-icon:invert(0)}" +
+  ".kc-root .pf-card{background:var(--pf-surface);border:1px solid var(--pf-border);box-shadow:0 1px 0 rgba(255,255,255,.04) inset;transition:background-color .22s cubic-bezier(.22,1,.36,1),border-color .22s cubic-bezier(.22,1,.36,1),box-shadow .22s cubic-bezier(.22,1,.36,1),transform .22s cubic-bezier(.22,1,.36,1)}" +
+  ".kc-root .pf-card:hover{background:var(--pf-surface-hover);border-color:var(--pf-border-strong);box-shadow:var(--pf-shadow)}" +
+  ".kc-root .pf-card-static{background:var(--pf-surface);border:1px solid var(--pf-border);box-shadow:0 1px 0 rgba(255,255,255,.04) inset}" +
+  ".kc-root .pf-chip{background:var(--pf-chip-bg);border:1px solid var(--pf-border);color:var(--pf-text-secondary)}" +
+  ".kc-root .pf-input{background:var(--pf-input-bg);border:1px solid var(--pf-border);color:var(--pf-text);transition:border-color .2s ease,box-shadow .2s ease,background-color .2s ease}" +
+  ".kc-root .pf-input::placeholder{color:var(--pf-subtle)}" +
+  ".kc-root .pf-input:focus{outline:none;border-color:var(--sec-accent);box-shadow:0 0 0 3px var(--sec-soft)}" +
+  ".kc-root[data-density='compact'] .kc-scroll .pf-card,.kc-root[data-density='compact'] .kc-scroll .pf-card-static{padding:12px 14px!important}" +
   ".kc-stage{position:absolute;inset:0;perspective:1400px;z-index:1}" +
   ".kc-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}" +
   ".kc-light-wrap{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:2;will-change:transform,opacity;transform:translateZ(0)}" +
@@ -227,9 +296,18 @@ const CSS =
   ".kc-light .kc-hit:focus-visible{outline-color:#0d0d0f}" +
   ".kc-art{position:absolute;overflow:hidden;border-radius:.42em;pointer-events:none;background:rgba(0,0,0,.2)}" +
   ".kc-svg,.kc-img{position:absolute;inset:0;width:100%;height:100%;max-width:none;display:block}.kc-img{object-fit:cover}" +
-  ".kc-head{position:absolute;pointer-events:none;font-family:Impact,'Arial Narrow Bold','Haettenschweiler',sans-serif;font-weight:400;line-height:.88;letter-spacing:.01em;text-transform:uppercase}" +
-  ".kc-head-side{left:2.4%;top:6%;bottom:5.5%;width:23%;writing-mode:vertical-rl;transform:rotate(180deg);font-size:2.15em;line-height:.86;display:flex;align-items:center;justify-content:flex-start;text-transform:uppercase;overflow:hidden}" +
-  ".kc-head-over{left:4%;top:3.4%;height:15%;max-width:64%;font-size:1.85em;line-height:1;text-transform:none;display:flex;align-items:center;white-space:nowrap;letter-spacing:-.005em}" +
+  ".kc-slide{opacity:0;transform:scale(1.06);transition:opacity 1.15s cubic-bezier(.22,1,.36,1),transform 7.2s ease-out;will-change:opacity,transform}" +
+  ".kc-slide.is-on{opacity:1;transform:scale(1)}" +
+  ".kc-art-scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(12,6,30,.48) 0%,rgba(12,6,30,0) 32%,rgba(12,6,30,0) 70%,rgba(12,6,30,.52) 100%)}" +
+  ".kc-slide-bars{position:absolute;left:5%;right:5%;bottom:4.5%;display:flex;gap:3px;z-index:2;pointer-events:none}" +
+  ".kc-slide-bar{flex:1;height:2.2px;border-radius:99em;background:rgba(255,255,255,.32);overflow:hidden}" +
+  ".kc-slide-bar i{display:block;height:100%;width:100%;background:#fff;transform-origin:left center;transform:scaleX(0)}" +
+  ".kc-slide-bar.is-done i{transform:scaleX(1)}" +
+  ".kc-slide-bar.is-live i{animation:kcSlideFill linear forwards}" +
+  "@keyframes kcSlideFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}" +
+  ".kc-head{position:absolute;pointer-events:none;font-family:var(--font-syne),var(--font-sans-display),sans-serif;font-weight:800;line-height:.92;letter-spacing:-.03em;text-transform:uppercase}" +
+  ".kc-head-side{left:2.8%;top:6%;bottom:5.5%;width:22.5%;writing-mode:vertical-rl;transform:rotate(180deg);font-size:1.58em;line-height:.88;display:flex;align-items:center;justify-content:flex-start;text-transform:uppercase;overflow:hidden}" +
+  ".kc-head-over{left:4%;top:3.8%;height:14.5%;max-width:65%;font-size:1.48em;line-height:1;text-transform:uppercase;display:flex;align-items:center;white-space:nowrap;letter-spacing:-.025em}" +
   ".kc-badge{position:absolute;right:5.5%;top:8%;color:#fff;display:flex;align-items:center;gap:.35em;font-size:.62em;font-weight:800;letter-spacing:-.01em;pointer-events:none;white-space:nowrap;text-shadow:0 .05em .4em rgba(0,0,0,.45)}" +
   ".kc-band .kc-badge{top:6.2%;right:4.6%;color:inherit;text-shadow:none}" +
   ".kc-badge i{width:.72em;height:.72em;border-radius:50%;border:.2em solid currentColor;display:block;box-sizing:border-box}" +
@@ -241,9 +319,9 @@ const CSS =
   ".kc-open-on .kc-hit:hover .kc-chip{opacity:0}" +
   ".kc-top{position:absolute;left:var(--kc-gut);right:var(--kc-gut);top:calc(env(safe-area-inset-top,0px) + var(--kc-s)*22px);height:calc(var(--kc-s)*44px);display:flex;align-items:flex-start;justify-content:space-between;z-index:30;pointer-events:none}" +
   ".kc-brand{display:flex;flex-direction:column;gap:calc(var(--kc-s)*3px);pointer-events:auto;text-decoration:none;color:inherit}" +
-  ".kc-brand b{font-family:Impact,'Arial Narrow Bold',sans-serif;font-weight:400;font-size:calc(var(--kc-s)*24px);line-height:1;letter-spacing:.01em}" +
+  ".kc-brand b{font-family:var(--font-syne),var(--font-sans-display),sans-serif;font-weight:800;font-size:calc(var(--kc-s)*24px);line-height:1;letter-spacing:-.03em}" +
   ".kc-brand b sup{font-size:.5em;vertical-align:top;margin-left:.1em}" +
-  ".kc-brand span{font-size:calc(var(--kc-s)*10.5px);color:var(--kc-dim);line-height:1.2}" +
+  ".kc-brand span{font-size:calc(var(--kc-s)*11.5px);color:var(--kc-dim);line-height:1.25;letter-spacing:-.005em}" +
   ".kc-nav{display:flex;gap:calc(var(--kc-s)*8px);align-items:center;transition:opacity .45s ease,transform .45s ease;pointer-events:auto}" +
   ".kc-open-on .kc-nav{opacity:0;transform:translateY(-8px);pointer-events:none}" +
   ".kc-pill{height:calc(var(--kc-s)*32px);padding:0 calc(var(--kc-s)*14px);border-radius:99em;border:0;background:var(--kc-pill);color:inherit;font:inherit;font-size:calc(var(--kc-s)*12px);font-weight:700;display:inline-flex;align-items:center;gap:.35em;cursor:pointer;text-decoration:none;box-shadow:inset 0 0 0 1px var(--kc-pillb);transition:background-color .3s ease,transform .3s ease}" +
@@ -254,6 +332,7 @@ const CSS =
   ".kc-round svg{width:calc(var(--kc-s)*15px);height:calc(var(--kc-s)*15px);display:block}" +
   ".kc-close{position:absolute;right:var(--kc-gut);top:calc(env(safe-area-inset-top,0px) + var(--kc-s)*22px);z-index:40;opacity:0;pointer-events:none;transform:scale(.85);transition:opacity .35s cubic-bezier(.22,1,.36,1) .08s,transform .35s cubic-bezier(.22,1,.36,1) .08s}" +
   ".kc-open-on .kc-close{opacity:1;pointer-events:auto;transform:none}" +
+  "@media (min-width:781px){.kc-open-on .kc-close{opacity:0;pointer-events:none}}" +
   ".kc-foot{position:absolute;left:var(--kc-gut);right:var(--kc-gut);bottom:calc(env(safe-area-inset-bottom,0px) + 68px);z-index:20;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;pointer-events:none;transition:opacity .35s cubic-bezier(.22,1,.36,1) .08s,transform .35s cubic-bezier(.22,1,.36,1) .08s}" +
   ".kc-open-on .kc-foot{opacity:0;transform:translateY(10px);transition:opacity .2s ease,transform .2s ease}" +
   ".kc-meta{display:flex;flex-direction:column;gap:calc(var(--kc-s)*6px);transition:opacity .2s ease,transform .2s ease;min-width:0}" +
@@ -261,7 +340,7 @@ const CSS =
   ".kc-meta.kc-in{transition:opacity .35s cubic-bezier(.22,1,.36,1),transform .35s cubic-bezier(.22,1,.36,1)}" +
   ".kc-count{font-size:calc(var(--kc-s)*10.5px);font-weight:700;letter-spacing:.04em;font-variant-numeric:tabular-nums}" +
   ".kc-count span{color:var(--kc-dim);font-weight:500}" +
-  ".kc-title{display:flex;align-items:center;gap:calc(var(--kc-s)*12px);font-family:Impact,'Arial Narrow Bold','Haettenschweiler',sans-serif;font-weight:400;font-size:clamp(38px,calc(var(--kc-s)*82px),84px);line-height:.95;letter-spacing:-.005em;margin:0}" +
+  ".kc-title{display:flex;align-items:center;gap:calc(var(--kc-s)*14px);font-family:var(--font-syne),var(--font-sans-display),sans-serif;font-weight:800;font-size:clamp(36px,calc(var(--kc-s)*74px),78px);line-height:.95;letter-spacing:-.035em;margin:0;text-transform:uppercase}" +
   ".kc-title i{width:calc(var(--kc-s)*13px);height:calc(var(--kc-s)*13px);border-radius:50%;display:block;flex:none;align-self:center;margin-top:calc(var(--kc-s)*6px)}" +
   ".kc-hint{display:flex;align-items:center;gap:calc(var(--kc-s)*10px);font-size:calc(var(--kc-s)*10px);color:var(--kc-dim);margin-top:calc(var(--kc-s)*6px)}" +
   ".kc-hint:before{content:'';width:calc(var(--kc-s)*18px);height:1px;background:currentColor;display:block;flex:none}" +
@@ -272,34 +351,69 @@ const CSS =
   "@media (max-width:768px){.kc-foot{bottom:calc(env(safe-area-inset-bottom,0px) + 28px);right:calc(var(--kc-gut) + 68px)}.kc-hint-d{display:none}.kc-hint-m{display:inline}.kc-controls{gap:8px}}" +
   ".kc-tick{width:2px;height:calc(var(--kc-s)*8px);background:var(--kc-dim);opacity:.55;border-radius:1px;padding:0;border:0;position:relative;cursor:pointer;transform-origin:50% 100%}" +
   ".kc-tick:before{content:'';position:absolute;left:-5px;right:-5px;top:-10px;bottom:-4px}" +
-  ".kc-detail{position:absolute;z-index:25;display:flex;flex-direction:column;overflow:hidden;pointer-events:none;visibility:hidden;opacity:0;transform:translate3d(0,16px,0);transition:opacity .22s cubic-bezier(.22,1,.36,1),transform .28s cubic-bezier(.22,1,.36,1),visibility 0s linear .24s;user-select:text;-webkit-user-select:text;will-change:transform,opacity}" +
-  ".kc-d-on{pointer-events:auto;visibility:visible;opacity:1;transform:translate3d(0,0,0);transition:opacity .42s cubic-bezier(.22,1,.36,1) .16s,transform .46s cubic-bezier(.22,1,.36,1) .16s,visibility 0s linear 0s}" +
-  ".kc-dhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;padding-bottom:calc(var(--kc-s)*14px);border-bottom:1px solid var(--kc-pillb);margin-bottom:calc(var(--kc-s)*14px)}" +
-  ".kc-h2{font-family:Impact,'Arial Narrow Bold','Haettenschweiler',sans-serif;font-weight:400;font-size:clamp(28px,calc(var(--kc-s)*52px),56px);line-height:1;margin:0;letter-spacing:-.005em;display:flex;align-items:center;gap:10px;min-width:0}" +
-  ".kc-h2 i{width:.24em;height:.24em;border-radius:50%;display:block;flex:none}" +
-  ".kc-arrows{display:flex;gap:calc(var(--kc-s)*8px);flex:none}" +
-  ".kc-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:2px 6px calc(20px + env(safe-area-inset-bottom,0px)) 0;user-select:text;-webkit-user-select:text;will-change:scroll-position}" +
+  ".kc-detail{position:absolute;z-index:25;display:flex;flex-direction:column;overflow:hidden;pointer-events:none;visibility:hidden;opacity:0;transform:translate3d(0,18px,0) scale(.985);transition:opacity .22s cubic-bezier(.22,1,.36,1),transform .28s cubic-bezier(.22,1,.36,1),visibility 0s linear .24s;user-select:text;-webkit-user-select:text;will-change:transform,opacity;background:var(--pf-panel-bg);border:1px solid var(--pf-border-strong);border-radius:24px;backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);box-shadow:0 32px 80px -28px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.08);padding:clamp(18px,2.2vw,28px) clamp(18px,2.4vw,30px) 0}" +
+  ".kc-light .kc-detail{box-shadow:0 28px 64px -28px rgba(13,13,16,.24),inset 0 1px 0 rgba(255,255,255,.9)}" +
+  ".kc-d-on{pointer-events:auto;visibility:visible;opacity:1;transform:translate3d(0,0,0) scale(1);transition:opacity .38s cubic-bezier(.22,1,.36,1) .14s,transform .44s cubic-bezier(.22,1,.36,1) .14s,visibility 0s linear 0s}" +
+  ".kc-dhead{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex:none;padding-bottom:14px}" +
+  ".kc-dkicker{font-family:var(--font-jetbrains),ui-monospace,SFMono-Regular,monospace;font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--sec-accent);margin-bottom:6px;display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}" +
+  ".kc-h2{font-family:var(--font-syne),var(--font-sans-display),sans-serif;font-weight:800;font-size:clamp(30px,calc(var(--kc-s)*46px),52px);line-height:.98;margin:0;letter-spacing:-.035em;display:flex;align-items:center;gap:12px;min-width:0;text-transform:uppercase}" +
+  ".kc-h2 i{width:.22em;height:.22em;border-radius:50%;display:block;flex:none;box-shadow:0 0 16px currentColor}" +
+  ".kc-arrows{display:flex;gap:6px;flex:none;align-items:center}" +
+  ".kc-tool-sep{width:1px;height:18px;background:var(--pf-border-strong);margin:0 2px;flex:none}" +
+  ".kc-density-btn{height:30px;padding:0 10px;border-radius:99em;border:1px solid var(--pf-border);background:var(--pf-chip-bg);color:var(--pf-text-secondary);font:inherit;font-size:10.5px;font-weight:600;display:inline-flex;align-items:center;gap:5px;cursor:pointer;transition:border-color .2s ease,color .2s ease,background-color .2s ease;white-space:nowrap}" +
+  ".kc-density-btn:hover{border-color:var(--sec-accent);color:var(--pf-text)}" +
+  ".kc-density-btn.is-compact{background:var(--sec-soft);border-color:var(--sec-border);color:var(--sec-accent)}" +
+  ".kc-dclose{display:inline-flex}" +
+  "@media (max-width:780px){.kc-detail{border-radius:20px;padding:14px 14px 0}.kc-dclose{display:none}.kc-density-btn span{display:none}.kc-density-btn{padding:0 8px}}" +
+  ".kc-aura{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden;opacity:0;transition:opacity .7s cubic-bezier(.22,1,.36,1)}" +
+  ".kc-open-on .kc-aura{opacity:1}" +
+  ".kc-aura-grid{position:absolute;inset:0;background-image:linear-gradient(to right,rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,.04) 1px,transparent 1px);background-size:64px 64px;-webkit-mask-image:radial-gradient(ellipse 80% 75% at 50% 48%,#000 10%,transparent 92%);mask-image:radial-gradient(ellipse 80% 75% at 50% 48%,#000 10%,transparent 92%);opacity:.65}" +
+  ".kc-light .kc-aura-grid{background-image:linear-gradient(to right,rgba(13,13,16,.055) 1px,transparent 1px),linear-gradient(to bottom,rgba(13,13,16,.055) 1px,transparent 1px);opacity:.7}" +
+  ".kc-orb{position:absolute;border-radius:50%;filter:blur(95px);will-change:transform;transition:background .85s ease}" +
+  ".kc-orb1{width:54vmax;height:54vmax;left:-14vmax;top:-16vmax;opacity:.34;animation:kcFloat1 18s ease-in-out infinite alternate}" +
+  ".kc-orb2{width:46vmax;height:46vmax;right:-12vmax;bottom:-14vmax;opacity:.28;animation:kcFloat2 22s ease-in-out infinite alternate}" +
+  ".kc-orb3{width:34vmax;height:34vmax;left:36%;top:22%;opacity:.18;animation:kcFloat3 16s ease-in-out infinite alternate}" +
+  ".kc-light .kc-orb1{opacity:.24}.kc-light .kc-orb2{opacity:.20}.kc-light .kc-orb3{opacity:.14}" +
+  ".kc-aura-sweep{position:absolute;left:50%;top:50%;width:120vmax;height:120vmax;margin:-60vmax 0 0 -60vmax;background:conic-gradient(from 0deg,transparent 0deg,rgba(255,255,255,.04) 40deg,transparent 90deg,transparent 180deg,rgba(255,255,255,.035) 220deg,transparent 270deg);animation:kcSpinSlow 42s linear infinite;pointer-events:none}" +
+  ".kc-light .kc-aura-sweep{background:conic-gradient(from 0deg,transparent 0deg,rgba(255,255,255,.32) 45deg,transparent 95deg,transparent 180deg,rgba(255,255,255,.26) 225deg,transparent 275deg)}" +
+  "@keyframes kcFloat1{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(9vw,7vh,0) scale(1.14)}}" +
+  "@keyframes kcFloat2{0%{transform:translate3d(0,0,0) scale(1.06)}100%{transform:translate3d(-8vw,-6vh,0) scale(.94)}}" +
+  "@keyframes kcFloat3{0%{transform:translate3d(-4vw,3vh,0) scale(.95)}100%{transform:translate3d(6vw,-5vh,0) scale(1.12)}}" +
+  "@keyframes kcSpinSlow{to{transform:rotate(360deg)}}" +
+  ".pf-marquee-track{animation:pfMarquee 28s linear infinite;will-change:transform}" +
+  ".pf-marquee:hover .pf-marquee-track{animation-play-state:paused}" +
+  "@keyframes pfMarquee{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(-50%,0,0)}}" +
+  ".kc-scroll-prog{position:relative;height:2px;width:100%;background:var(--pf-border);overflow:hidden;border-radius:99em;flex:none;margin-bottom:14px}" +
+  ".kc-scroll-prog-fill{height:100%;width:100%;transform-origin:left center;background:linear-gradient(90deg,var(--sec-accent),#ffffffaa);box-shadow:0 0 12px var(--sec-accent);will-change:transform;transition:transform .08s linear}" +
+  ".kc-rail-prog{height:2px;width:100%;background:var(--pf-border);border-radius:99em;overflow:hidden}" +
+  ".kc-rail-prog-fill{height:100%;width:100%;transform-origin:left center;background:var(--sec-accent);box-shadow:0 0 10px var(--sec-accent);transition:transform .08s linear}" +
+  ".kc-scroll-inner{width:100%;max-width:100%;padding-right:6px}" +
+  ".kc-rail{position:absolute;z-index:26;pointer-events:none;opacity:0;transform:translate3d(0,14px,0);transition:opacity .32s cubic-bezier(.22,1,.36,1),transform .38s cubic-bezier(.22,1,.36,1);display:flex;flex-direction:column;gap:12px;background:var(--pf-panel-bg);border:1px solid var(--pf-border-strong);border-radius:20px;padding:14px;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 24px 60px -24px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.07)}" +
+  ".kc-light .kc-rail{box-shadow:0 20px 44px -24px rgba(13,13,16,.2),inset 0 1px 0 rgba(255,255,255,.85)}" +
+  ".kc-open-on .kc-rail{opacity:1;pointer-events:auto;transform:translate3d(0,0,0);transition-delay:.22s}" +
+  ".kc-rail-meta{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 2px}" +
+  ".kc-rail-tag{font-size:11px;color:var(--pf-muted);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+  ".kc-rail-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}" +
+  ".kc-rail-btn{position:relative;height:38px;border-radius:11px;border:1px solid var(--pf-border);background:var(--pf-surface);color:var(--pf-text-secondary);font:inherit;font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:8px;padding:0 12px;cursor:pointer;overflow:hidden;transition:border-color .2s ease,color .2s ease,background-color .2s ease;white-space:nowrap;text-align:left;letter-spacing:-.01em}" +
+  ".kc-rail-btn:hover{border-color:var(--pf-border-strong);color:var(--pf-text);background:var(--pf-surface-hover)}" +
+  ".kc-rail-btn.is-active{color:var(--pf-text);border-color:var(--sec-border)}" +
+  ".kc-rail-dot{width:7px;height:7px;border-radius:50%;flex:none}" +
+  ".kc-rail-bg{position:absolute;inset:0;background:var(--sec-soft);z-index:0}" +
+  ".kc-rail-label{position:relative;z-index:1;overflow:hidden;text-overflow:ellipsis}" +
+  ".kc-rail-idx{position:relative;z-index:1;margin-left:auto;font-family:var(--font-jetbrains),ui-monospace,monospace;font-size:10.5px;color:var(--pf-muted);font-variant-numeric:tabular-nums}" +
+  ".kc-rail-mobile{display:none}" +
+  "@media (max-width:780px){.kc-rail{display:none}.kc-rail-mobile{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px;scrollbar-width:none;flex:none}.kc-rail-mobile::-webkit-scrollbar{display:none}.kc-rail-mpill{position:relative;flex:none;height:28px;padding:0 11px;border-radius:99em;border:1px solid var(--pf-border);background:var(--pf-surface);color:var(--pf-text-secondary);font:inherit;font-size:10.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}.kc-rail-mpill.is-active{color:var(--pf-text);border-color:var(--sec-border);background:var(--sec-soft)}}" +
+  ".kc-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scroll-behavior:smooth;padding:8px 14px calc(56px + env(safe-area-inset-bottom,0px)) 0;user-select:text;-webkit-user-select:text;will-change:scroll-position}" +
+  "@media (min-width:781px){.kc-scroll-pinned{overflow:hidden;display:flex;flex-direction:column;padding:4px 0 18px 0}.kc-scroll-pinned .kc-scroll-inner,.kc-scroll-pinned .kc-pin-motion{flex:1;min-height:0;display:flex;flex-direction:column;height:100%;padding-right:0}}" +
+  ".kc-deck-scroll::-webkit-scrollbar{width:6px}" +
+  ".kc-deck-scroll::-webkit-scrollbar-track{background:transparent}" +
+  ".kc-deck-scroll::-webkit-scrollbar-thumb{background:var(--kc-pillb);border-radius:9999px}" +
+  ".kc-deck-scroll::-webkit-scrollbar-thumb:hover{background:var(--sec-accent)}" +
   ".kc-scroll::-webkit-scrollbar{width:6px}" +
   ".kc-scroll::-webkit-scrollbar-track{background:transparent}" +
   ".kc-scroll::-webkit-scrollbar-thumb{background:var(--kc-pillb);border-radius:9999px}" +
-  "@media (max-width:768px){.kc-scroll .glass{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}.kc-root .kc-shade{filter:blur(1em)}}" +
-  ".kc-light .kc-scroll .glass{background:rgba(255,255,255,.78);border-color:rgba(13,13,15,.12);box-shadow:0 8px 24px rgba(13,13,15,.06)}" +
-  ".kc-light .kc-scroll .glass-hover:hover{background:rgba(255,255,255,.94);border-color:rgba(13,13,15,.22);box-shadow:0 10px 28px rgba(13,13,15,.1)}" +
-  ".kc-light .kc-scroll .text-white,.kc-light .kc-scroll .text-slate-200{color:#0d0d0f}" +
-  ".kc-light .kc-scroll .text-slate-300{color:#27272a}" +
-  ".kc-light .kc-scroll .text-slate-400{color:#52525b}" +
-  ".kc-light .kc-scroll .text-cyan-400,.kc-light .kc-scroll .text-cyan-300{color:#0e7490}" +
-  ".kc-light .kc-scroll .text-indigo-400{color:#4338ca}" +
-  ".kc-light .kc-scroll .bg-white\\/5{background-color:rgba(13,13,15,.05)}" +
-  ".kc-light .kc-scroll .border-white\\/5,.kc-light .kc-scroll .border-white\\/10{border-color:rgba(13,13,15,.12)}" +
-  ".kc-light .kc-scroll .bg-slate-800{background-color:rgba(13,13,15,.18)}" +
-  ".kc-light .kc-scroll .bg-\\[\\#030712\\]{background-color:#e9e8e5}" +
-  ".kc-light .kc-scroll .bg-\\[\\#030712\\]\\/90{background-color:rgba(244,242,238,.94)}" +
-  ".kc-light .kc-scroll .border-slate-700{border-color:rgba(13,13,15,.24)}" +
-  ".kc-light .kc-scroll input,.kc-light .kc-scroll textarea{background:rgba(255,255,255,.9);color:#0d0d0f;border-color:rgba(13,13,15,.18)}" +
-  ".kc-light .kc-scroll input::placeholder,.kc-light .kc-scroll textarea::placeholder{color:#71717a}" +
-  ".kc-light .kc-scroll .skill-invert-light{filter:none}" +
-  "@media (prefers-reduced-motion:reduce){.kc-root,.kc-detail,.kc-meta,.kc-nav,.kc-close,.kc-foot,.kc-chip{transition:none!important}.kc-rays{animation:none!important}}"
+  ".kc-scroll::-webkit-scrollbar-thumb:hover{background:var(--sec-accent)}" +
+  "@media (prefers-reduced-motion:reduce){.kc-root,.kc-detail,.kc-meta,.kc-nav,.kc-close,.kc-foot,.kc-chip,.kc-rail,.kc-aura,.kc-slide{transition:none!important}.kc-rays,.kc-orb,.kc-aura-sweep,.pf-marquee-track,.kc-slide-bar.is-live i{animation:none!important}}"
 
 /* ------------------------------------------------------------------ component */
 
@@ -406,6 +520,7 @@ export default function LightwellCaseOrbit({
   const tickRefs = useRef([] as (HTMLButtonElement | null)[])
   const raysRef = useRef(null as HTMLDivElement | null)
   const detailRef = useRef(null as HTMLDivElement | null)
+  const railRef = useRef(null as HTMLDivElement | null)
   const scrollRef = useRef(null as HTMLDivElement | null)
   const closeBtnRef = useRef(null as HTMLButtonElement | null)
   const sliceRefs = useRef([] as (HTMLDivElement | null)[][])
@@ -418,20 +533,42 @@ export default function LightwellCaseOrbit({
   })
 
   const [theme, setTheme] = useState(defaultTheme)
+  const [density, setDensity] = useState<"comfortable" | "compact">("comfortable")
+  const [scrollPct, setScrollPct] = useState(0)
   const [active, setActive] = useState(0)
   const [shown, setShown] = useState(0)
   const [metaPhase, setMetaPhase] = useState("")
   const [open, setOpen] = useState(-1)
   const [dIdx, setDIdx] = useState(0)
+  const [direction, setDirection] = useState(1)
   const [dOn, setDOn] = useState(false)
+  const [slideTick, setSlideTick] = useState(0)
+
+  // Synchronized 7-second slideshow tick for any card with multiple banner images.
+  const hasSlideshow = sections.some((sec) => sec.images && sec.images.length > 1)
+  const slideIntervalMs = sections.find((sec) => sec.images && sec.images.length > 1)?.imageInterval ?? 7000
+  useEffect(() => {
+    if (!hasSlideshow) return
+    const id = window.setInterval(() => {
+      setSlideTick((n) => n + 1)
+    }, slideIntervalMs)
+    return () => window.clearInterval(id)
+  }, [hasSlideshow, slideIntervalMs])
 
   const goTo = (i: number) => {
     const s = st.current
     const base = Math.round(s.pos)
     s.target = base + wrap(i - base, N)
   }
-  const openSection = (i: number) => {
+  const openSection = (i: number, explicitDir?: number) => {
     const s = st.current
+    if (explicitDir !== undefined) {
+      setDirection(explicitDir)
+    } else if (s.open >= 0 && i !== s.open) {
+      setDirection(wrap(i - s.open, N) >= 0 ? 1 : -1)
+    } else {
+      setDirection(1)
+    }
     s.open = i
     goTo(i)
     setOpen(i)
@@ -444,7 +581,7 @@ export default function LightwellCaseOrbit({
   }
   const step = (dir: number) => {
     const s = st.current
-    if (s.open >= 0) openSection((s.open + dir + N) % N)
+    if (s.open >= 0) openSection((s.open + dir + N) % N, dir)
     else s.target = Math.round(s.target) + dir
   }
 
@@ -483,30 +620,20 @@ export default function LightwellCaseOrbit({
     }
   }, [active, shown])
 
-  // detail swap & scroll reset
+  // detail swap & scroll reset (instant handoff into Framer Motion AnimatePresence)
   useEffect(() => {
     if (open < 0) {
       const t = setTimeout(() => setDOn(false), 0)
       return () => clearTimeout(t)
     }
-    if (open === dIdx) {
-      const t = setTimeout(() => {
-        setDOn(true)
-        if (scrollRef.current) scrollRef.current.scrollTop = 0
-      }, 0)
-      return () => clearTimeout(t)
-    }
-    const start = setTimeout(() => setDOn(false), 0)
-    const a = setTimeout(() => {
+    const t = setTimeout(() => {
       setDIdx(open)
       setDOn(true)
+      setScrollPct(0)
       if (scrollRef.current) scrollRef.current.scrollTop = 0
-    }, st.current.reduced ? 0 : 220)
-    return () => {
-      clearTimeout(start)
-      clearTimeout(a)
-    }
-  }, [open, dIdx])
+    }, 0)
+    return () => clearTimeout(t)
+  }, [open])
 
   useEffect(() => {
     const root = rootRef.current
@@ -521,30 +648,40 @@ export default function LightwellCaseOrbit({
     const onMq = () => { s.reduced = mq.matches }
     mq.addEventListener("change", onMq)
 
-    const lay = { cw: 560, ch: 360, gut: 40, narrow: false, sc: 0.5, reach: 300, cx: 0, cy: 0, top: 80 }
+    const lay = { cw: 560, ch: 360, gut: 40, narrow: false, sc: 0.5, reach: 300, cx: 0, cy: 0, top: 80, leftX: 40, openTop: 80 }
     const measure = (w: number, h: number) => {
       s.w = w; s.h = h
-      // stacked phone layout for portrait / narrow screens; side-by-side for desktop & landscape
-      const narrow = w < 640 || (w < 780 && h > w)
+      // stacked phone layout for portrait / narrow screens; centered balanced studio split for desktop & ultrawide
+      const narrow = w < 780 || (w < 920 && h > w)
       const gut = clamp(w * 0.032, 16, 48)
-      const sv = clamp(Math.min(w / 1440, h / 820), narrow ? 0.62 : 0.55, 1.5)
-      const top = Math.round((22 + 44) * sv + (narrow ? 10 : 12))
-      const room = h - top - 34
-      let cw = narrow ? w - gut * 2 : Math.min(w * 0.44, room * 1.25)
+      const sv = clamp(Math.min(w / 1440, h / 820), narrow ? 0.62 : 0.62, 1.3)
+      const top = Math.round((22 + 44) * sv + (narrow ? 10 : 18))
+      const bottomPad = narrow ? 14 : 26
+      const room = h - top - bottomPad
+
+      // Keep the entire open two-pane workspace wide, bold, and commanding across laptop & ultrawide screens
+      const workspaceW = narrow ? w - gut * 2 : Math.min(w - gut * 2, 1620)
+      const leftX = narrow ? gut : Math.round((w - workspaceW) / 2)
+      const gap = narrow ? 0 : clamp(workspaceW * 0.02, 22, 34)
+
+      // Sleek left card + dock column so the right editorial stage owns ~78% of the screen
+      let cw = narrow ? workspaceW : clamp(workspaceW * 0.21, 255, 325)
       let ch = cw * 0.64
       if (narrow) {
-        const maxMobileCh = Math.max(150, h * 0.27)
+        const maxMobileCh = Math.max(132, h * 0.22)
         if (ch > maxMobileCh) {
           ch = maxMobileCh
-          cw = Math.min(w - gut * 2, ch / 0.64)
+          cw = Math.min(workspaceW, ch / 0.64)
         }
-      } else if (ch > room) {
-        ch = room
+      } else if (ch > room - 210) {
+        ch = Math.max(176, room - 210)
         cw = ch / 0.64
       }
-      Object.assign(lay, { cw, ch, gut, narrow, top })
+      const openTop = narrow ? top : top + Math.max(0, Math.round((room - (ch + 18 + 180)) * 0.28))
+
+      Object.assign(lay, { cw, ch, gut, narrow, top, leftX, openTop })
       const ex = narrow ? 0 : Math.max(0, sv / Math.min(w / 1440, h / 820) - 1)
-      const activeW = narrow ? Math.min(w * 0.52, cw * 0.85) : Math.min(w * 0.27, h * 0.46) / (1 + ex)
+      const activeW = narrow ? Math.min(w * 0.52, cw * 0.85) : Math.min(w * 0.27, h * 0.45) / (1 + ex)
       lay.sc = activeW / cw
       const d0 = narrow ? Math.min(w * 0.23, h * 0.18) : Math.min(w * 0.145, h * 0.225) / (1 + ex * 0.6)
       lay.reach = d0
@@ -560,14 +697,24 @@ export default function LightwellCaseOrbit({
         if (narrow) {
           det.style.left = gut + "px"
           det.style.right = gut + "px"
-          det.style.top = Math.round(top + ch + 16) + "px"
-          det.style.bottom = "16px"
+          det.style.top = Math.round(top + ch + 14) + "px"
+          det.style.bottom = bottomPad + "px"
+          det.style.width = "auto"
         } else {
-          det.style.left = Math.round(gut + cw + Math.max(32, gut * 1.2)) + "px"
-          det.style.right = gut + "px"
+          const detLeft = Math.round(leftX + cw + gap)
+          const detWidth = Math.round(leftX + workspaceW - detLeft)
+          det.style.left = detLeft + "px"
+          det.style.right = "auto"
+          det.style.width = detWidth + "px"
           det.style.top = top + "px"
-          det.style.bottom = "28px"
+          det.style.bottom = bottomPad + "px"
         }
+      }
+      const rail = railRef.current
+      if (rail && !narrow) {
+        rail.style.left = leftX + "px"
+        rail.style.width = cw.toFixed(1) + "px"
+        rail.style.top = Math.round(openTop + ch + 18) + "px"
       }
     }
     const ro = new ResizeObserver((entries) => {
@@ -633,12 +780,12 @@ export default function LightwellCaseOrbit({
         let z = p.z
 
         // open pose: the ring dims first, then the card flattens and flies to its frame
-        const ox = lay.narrow ? 0 : -w / 2 + lay.gut + cw / 2
-        const oy = lay.narrow ? -h / 2 + lay.top + ch / 2 : (lay.top - 28) / 2
+        const ox = lay.narrow ? 0 : -w / 2 + lay.leftX + cw / 2
+        const oy = lay.narrow ? -h / 2 + lay.top + ch / 2 : -h / 2 + lay.openTop + ch / 2
         x += (ox - x) * o; y += (oy - y) * o
         rY *= 1 - o; rX *= 1 - o; rZ *= 1 - o
         scale += (1 - scale) * o
-        if (s.open !== i || s.openAmt[i] === 0) opacity *= 1 - (lay.narrow ? 0.97 : 0.88) * dimG
+        if (s.open !== i || s.openAmt[i] === 0) opacity *= 1 - (lay.narrow ? 0.98 : 0.95) * dimG
         if (o > 0.001 || (s.open === i && s.openAmt[i] > 0)) {
           const solid = s.open >= 0 && s.open !== i ? s.openAmt[i] * s.openAmt[i] : Math.min(1, s.openAmt[i] * 2.2)
           opacity = opacity + (1 - opacity) * solid
@@ -841,7 +988,7 @@ export default function LightwellCaseOrbit({
     const onDown = (e: PointerEvent) => {
       if (e.pointerType === "touch") return
       if (s.open >= 0) return
-      if ((e.target as HTMLElement).closest(".kc-top,.kc-ticks,.kc-controls,.kc-detail,.kc-close")) return
+      if ((e.target as HTMLElement).closest(".kc-top,.kc-ticks,.kc-controls,.kc-detail,.kc-close,.kc-rail")) return
       startDrag(e.clientX, e.clientY, e.timeStamp)
     }
     const onMove = (e: PointerEvent) => {
@@ -853,7 +1000,7 @@ export default function LightwellCaseOrbit({
     // without browser scroll cancellation, while vertical swipes still scroll the page smoothly.
     const onTouchStart = (e: TouchEvent) => {
       if (s.open >= 0 || e.touches.length !== 1) return
-      if ((e.target as HTMLElement).closest(".kc-top,.kc-ticks,.kc-controls,.kc-detail,.kc-close")) return
+      if ((e.target as HTMLElement).closest(".kc-top,.kc-ticks,.kc-controls,.kc-detail,.kc-close,.kc-rail")) return
       const t = e.touches[0]
       startDrag(t.clientX, t.clientY, e.timeStamp)
     }
@@ -911,22 +1058,52 @@ export default function LightwellCaseOrbit({
 
   const cur = sections[shown] || sections[0]
   const det = sections[dIdx] || sections[0]
+  const accentHex =
+    theme === "dark"
+      ? det.accentDark || det.frame
+      : det.accentLight || det.frame
+  const hexToRgba = (hex: string, alpha: number) => {
+    const clean = hex.replace("#", "")
+    if (clean.length !== 6) return `rgba(56, 189, 248, ${alpha})`
+    const r = parseInt(clean.slice(0, 2), 16)
+    const g = parseInt(clean.slice(2, 4), 16)
+    const b = parseInt(clean.slice(4, 6), 16)
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`
+  }
+  const sectionVars = {
+    height,
+    "--sec-accent": accentHex,
+    "--sec-soft": hexToRgba(det.frame, theme === "dark" ? 0.16 : 0.13),
+    "--sec-border": hexToRgba(det.frame, theme === "dark" ? 0.36 : 0.28),
+  } as React.CSSProperties
+
   const chipMove = (e: { nativeEvent: PointerEvent; currentTarget: HTMLElement }) => {
     const chip = e.currentTarget.querySelector(".kc-chip") as HTMLElement | null
     if (chip) { chip.style.left = e.nativeEvent.offsetX + "px"; chip.style.top = e.nativeEvent.offsetY + "px" }
   }
 
   return (
-    <div
-      ref={rootRef}
-      className={"kc-root " + (theme === "dark" ? "kc-dark" : "kc-light") + (open >= 0 ? " kc-open-on" : "") + (className ? " " + className : "")}
-      style={{ height }}
-      tabIndex={0}
-      role="region"
-      aria-roledescription="carousel"
-      aria-label="Portfolio sections"
-    >
-      <style>{CSS}</style>
+    <MotionConfig reducedMotion="user">
+      <div
+        ref={rootRef}
+        className={"kc-root " + (theme === "dark" ? "kc-dark" : "kc-light") + (open >= 0 ? " kc-open-on" : "") + (className ? " " + className : "")}
+        data-density={density}
+        style={sectionVars}
+        tabIndex={0}
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Portfolio sections"
+      >
+        <style>{CSS}</style>
+
+        {/* Layered animated ambient atmosphere behind the opened section workspace */}
+        <div className="kc-aura" aria-hidden="true">
+          <div className="kc-orb kc-orb1" style={{ background: `radial-gradient(circle, ${hexToRgba(det.frame, 0.9)} 0%, transparent 68%)` }} />
+          <div className="kc-orb kc-orb2" style={{ background: `radial-gradient(circle, ${hexToRgba(det.to, 0.85)} 0%, transparent 70%)` }} />
+          <div className="kc-orb kc-orb3" style={{ background: `radial-gradient(circle, ${hexToRgba(det.from, 0.78)} 0%, transparent 70%)` }} />
+          <div className="kc-aura-sweep" />
+          <div className="kc-aura-grid" />
+        </div>
 
       <div className="kc-stage">
         <div className="kc-light-wrap" ref={lightRef} aria-hidden="true">
@@ -951,8 +1128,55 @@ export default function LightwellCaseOrbit({
               >
                 <div className={"kc-face" + (c.side ? "" : " kc-band")} style={{ left: "calc(var(--kc-cw) * -" + k + " / " + NS + " + var(--kc-ov, 1px))", background: c.frame, color: c.ink }}>
                   <div className="kc-art" style={c.side ? { left: "27%", right: "3.2%", top: "4.8%", bottom: "4.8%" } : { left: "3.2%", right: "3.2%", top: "21.5%", bottom: "4.8%" }}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {c.image ? <img className="kc-img" src={c.image} alt="" draggable={false} style={{ maxWidth: "none", objectPosition: c.focus || "50% 50%" }} /> : <Art c={c} uid={i + "-" + k} />}
+                    {c.images && c.images.length > 0 ? (
+                      <>
+                        {c.images.map((src, sIdx) => {
+                          const curSlide = slideTick % c.images!.length
+                          const isCurrent = sIdx === curSlide
+                          return (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              key={src}
+                              className={"kc-img kc-slide" + (isCurrent ? " is-on" : "")}
+                              src={src}
+                              alt=""
+                              draggable={false}
+                              style={{
+                                maxWidth: "none",
+                                objectPosition: c.imageFocuses?.[sIdx] || c.focus || "50% 30%",
+                              }}
+                            />
+                          )
+                        })}
+                        <span className="kc-art-scrim" aria-hidden="true" />
+                        {c.images.length > 1 && (
+                          <div className="kc-slide-bars" aria-hidden="true">
+                            {c.images.map((src, sIdx) => {
+                              const curSlide = slideTick % c.images!.length
+                              const isDone = sIdx < curSlide
+                              const isLive = sIdx === curSlide
+                              const dur = (c.imageInterval ?? 7000) + "ms"
+                              return (
+                                <span
+                                  key={src + "-" + (isLive ? slideTick : "idle")}
+                                  className={"kc-slide-bar" + (isDone ? " is-done" : isLive ? " is-live" : "")}
+                                >
+                                  <i style={isLive ? { animationDuration: dur } : undefined} />
+                                </span>
+                              )
+                            })}
+                          </div>
+                        )}
+                      </>
+                    ) : c.image ? (
+                      <>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img className="kc-img" src={c.image} alt="" draggable={false} style={{ maxWidth: "none", objectPosition: c.focus || "50% 50%" }} />
+                        <span className="kc-art-scrim" aria-hidden="true" />
+                      </>
+                    ) : (
+                      <Art c={c} uid={i + "-" + k} />
+                    )}
                   </div>
                   <div className={"kc-head " + (c.side ? "kc-head-side" : "kc-head-over")}>{c.head}</div>
                   <div className="kc-badge"><i />{c.title}</div>
@@ -1055,6 +1279,50 @@ export default function LightwellCaseOrbit({
         </div>
       </div>
 
+      {/* Desktop quick-jump rail beneath the open card */}
+      <div
+        ref={railRef}
+        className="kc-rail"
+        aria-hidden={open < 0}
+        inert={open < 0 ? true : undefined}
+      >
+        <div className="kc-rail-meta">
+          <span className="kc-dkicker" style={{ marginBottom: 0 }}>
+            {pad(dIdx + 1)} / {pad(N)}
+          </span>
+          <span className="kc-rail-tag">{Math.round(scrollPct * 100)}% read</span>
+        </div>
+        <div className="kc-rail-prog" aria-hidden="true">
+          <div className="kc-rail-prog-fill" style={{ transform: `scaleX(${scrollPct})` }} />
+        </div>
+        <div className="kc-rail-nav" role="tablist" aria-label="Jump to portfolio section">
+          {sections.map((sec, idx) => {
+            const isActive = dIdx === idx
+            return (
+              <button
+                key={sec.title}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => openSection(idx)}
+                className={"kc-rail-btn" + (isActive ? " is-active" : "")}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="kc-rail-active"
+                    transition={SPRING_SNAPPY}
+                    className="kc-rail-bg"
+                  />
+                )}
+                <span className="kc-rail-dot" style={{ background: sec.frame }} />
+                <span className="kc-rail-label">{sec.title}</span>
+                <span className="kc-rail-idx">{pad(idx + 1)}</span>
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
       <div
         className={"kc-detail" + (dOn ? " kc-d-on" : "")}
         ref={detailRef}
@@ -1062,26 +1330,134 @@ export default function LightwellCaseOrbit({
         aria-hidden={open < 0}
         inert={open < 0 ? true : undefined}
       >
+        {/* Mobile quick-jump pills */}
+        <div className="kc-rail-mobile" role="tablist" aria-label="Jump to portfolio section">
+          {sections.map((sec, idx) => {
+            const isActive = dIdx === idx
+            return (
+              <button
+                key={sec.title}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => openSection(idx)}
+                className={"kc-rail-mpill" + (isActive ? " is-active" : "")}
+              >
+                <span className="kc-rail-dot" style={{ background: sec.frame }} />
+                <span>{sec.title}</span>
+              </button>
+            )
+          })}
+        </div>
+
         <div className="kc-dhead">
-          <h3 className="kc-h2"><i style={{ background: det.frame }} />{det.title}</h3>
+          <div style={{ minWidth: 0 }}>
+            <div className="kc-dkicker">
+              <span>{pad(dIdx + 1)} / {pad(N)}</span>
+              <span style={{ opacity: 0.45 }}>·</span>
+              <span>{det.head}</span>
+            </div>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.h3
+                key={det.title}
+                initial={{ opacity: 0, y: direction > 0 ? 12 : -12, filter: "blur(3px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                exit={{ opacity: 0, y: direction > 0 ? -10 : 10, filter: "blur(2px)" }}
+                transition={{ duration: 0.28, ease: EDITORIAL_EASE }}
+                className="kc-h2"
+              >
+                <i style={{ background: det.frame, color: det.frame }} />
+                {det.title}
+              </motion.h3>
+            </AnimatePresence>
+          </div>
           <div className="kc-arrows">
+            <button
+              type="button"
+              className={"kc-density-btn" + (density === "compact" ? " is-compact" : "")}
+              aria-pressed={density === "compact"}
+              title={density === "compact" ? "Switch to comfortable spacing" : "Switch to compact spacing"}
+              onClick={() => setDensity(density === "compact" ? "comfortable" : "compact")}
+            >
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+                {density === "compact" ? (
+                  <>
+                    <path d="M2 3h12M2 6.5h12M2 10h12M2 13.5h12" />
+                  </>
+                ) : (
+                  <>
+                    <path d="M2 4h12M2 8h12M2 12h12" />
+                  </>
+                )}
+              </svg>
+              <span>{density === "compact" ? "Compact" : "Cozy"}</span>
+            </button>
+            <button
+              type="button"
+              className="kc-pill kc-round"
+              aria-label={theme === "dark" ? "Switch to light" : "Switch to dark"}
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            >
+              {theme === "dark" ? (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" /></svg>
+              ) : (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" /></svg>
+              )}
+            </button>
+            <span className="kc-tool-sep" aria-hidden="true" />
             <button type="button" className="kc-pill kc-round" aria-label="Previous section" onClick={() => step(-1)}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
             </button>
             <button type="button" className="kc-pill kc-round" aria-label="Next section" onClick={() => step(1)}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5l7 7-7 7" /></svg>
             </button>
+            <button type="button" className="kc-pill kc-round kc-dclose" aria-label="Close section" onClick={closeSection}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+            </button>
           </div>
         </div>
+
+        <AccentRule key={"rule-" + dIdx} className="mb-1 shrink-0" />
+        <div className="kc-scroll-prog" aria-hidden="true">
+          <div className="kc-scroll-prog-fill" style={{ transform: `scaleX(${scrollPct})` }} />
+        </div>
+
         <div
           ref={scrollRef}
-          className="kc-scroll"
+          className={"kc-scroll" + (det.pinned ? " kc-scroll-pinned" : "")}
           data-lenis-prevent
           onWheel={(e) => e.stopPropagation()}
+          onScroll={(e) => {
+            if (det.pinned && window.innerWidth >= 781) return
+            const el = e.currentTarget
+            const max = el.scrollHeight - el.clientHeight
+            setScrollPct(max > 8 ? clamp(el.scrollTop / max, 0, 1) : 1)
+          }}
         >
-          {det.content}
+          <ScrollProgressContext.Provider value={setScrollPct}>
+            <ScrollRootContext.Provider value={scrollRef}>
+              <div className="kc-scroll-inner">
+                <AnimatePresence mode="wait" initial={false} custom={direction}>
+                  {dOn && (
+                    <motion.div
+                      key={det.title}
+                      custom={direction}
+                      initial={{ opacity: 0, y: 24, x: direction * 18, filter: "blur(4px)" }}
+                      animate={{ opacity: 1, y: 0, x: 0, filter: "blur(0px)" }}
+                      exit={{ opacity: 0, y: -12, x: direction * -14, filter: "blur(2px)" }}
+                      transition={{ duration: 0.34, ease: EDITORIAL_EASE }}
+                      className={det.pinned ? "kc-pin-motion" : undefined}
+                    >
+                      {det.content}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </ScrollRootContext.Provider>
+          </ScrollProgressContext.Provider>
         </div>
       </div>
-    </div>
+      </div>
+    </MotionConfig>
   )
 }

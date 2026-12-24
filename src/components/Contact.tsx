@@ -1,15 +1,71 @@
 'use client';
 
 import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Send, Mail, MapPin, Sparkles, CheckCircle } from 'lucide-react';
-import { GithubIcon, LinkedinIcon, InstagramIcon } from './icons';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  ArrowUpRight,
+  Check,
+  CheckCircle2,
+  Copy,
+  Mail,
+  MapPin,
+  Phone,
+  Send,
+} from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { GithubIcon, InstagramIcon, LinkedinIcon, XIcon } from './icons';
+import {
+  EDITORIAL_EASE,
+  SectionFrame,
+  SectionIntro,
+  sectionItemVariants,
+} from '@/components/ui/section-motion';
+
+const EMAIL = 'sudipseth416@gmail.com';
+const PHONE = '+91-7439757068';
+
+const socials = [
+  {
+    name: 'GitHub',
+    handle: '@sudipseth416-cmyk',
+    href: 'https://github.com/sudipseth416-cmyk',
+    icon: GithubIcon,
+  },
+  {
+    name: 'LinkedIn',
+    handle: 'sudip-seth-491066325',
+    href: 'https://www.linkedin.com/in/sudip-seth-491066325',
+    icon: LinkedinIcon,
+  },
+  {
+    name: 'Instagram',
+    handle: '@soft_glitch_2007',
+    href: 'https://www.instagram.com/soft_glitch_2007?evlk=MXQzd3J3MmFrMGMweg==',
+    icon: InstagramIcon,
+  },
+  {
+    name: 'X (Twitter)',
+    handle: '@sudip74397',
+    href: 'https://x.com/sudip74397',
+    icon: XIcon,
+  },
+];
 
 export default function Contact({ embedded = false }: { embedded?: boolean }) {
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
   const [submitted, setSubmitted] = useState(false);
-  const idPrefix = embedded ? 'orbit-contact-' : '';
+  const [copied, setCopied] = useState<'email' | 'phone' | null>(null);
+  const idPrefix = embedded ? 'orbit-contact-' : 'page-contact-';
+
+  const handleCopy = async (value: string, type: 'email' | 'phone') => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(type);
+      setTimeout(() => setCopied(null), 1800);
+    } catch {
+      // Clipboard API unavailable — silent fallback
+    }
+  };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -20,228 +76,424 @@ export default function Contact({ embedded = false }: { embedded?: boolean }) {
     if (!form.name || !form.email || !form.message) return;
 
     confetti({
-      particleCount: 150,
-      spread: 70,
+      particleCount: 120,
+      spread: 68,
       origin: { y: 0.6 },
-      colors: ['#06b6d4', '#6366f1', '#a855f7', '#f43f5e'],
+      colors: ['#14b86a', '#06b6d4', '#6366f1', '#f5d90a'],
     });
 
-    const mailtoSubject = encodeURIComponent(form.subject || 'Portfolio Contact');
+    const mailtoSubject = encodeURIComponent(form.subject || 'Portfolio Inquiry');
     const mailtoBody = encodeURIComponent(
       `Hello Sudip,\n\nName: ${form.name}\nEmail: ${form.email}\n\nMessage:\n${form.message}`
     );
-    
-    window.location.href = `mailto:sudipseth416@gmail.com?subject=${mailtoSubject}&body=${mailtoBody}`;
+
+    window.location.href = `mailto:${EMAIL}?subject=${mailtoSubject}&body=${mailtoBody}`;
 
     setSubmitted(true);
     setForm({ name: '', email: '', subject: '', message: '' });
-
-    setTimeout(() => {
-      setSubmitted(false);
-    }, 5000);
   };
 
-  const grid = (
-    <div className={`grid grid-cols-1 items-stretch ${embedded ? 'gap-5' : 'lg:grid-cols-12 gap-8'}`}>
-      {/* Left Info Panel */}
+  const inner = (
+    <SectionFrame embedded={embedded} className="space-y-8 sm:space-y-10 pb-10">
+      <SectionIntro
+        embedded={embedded}
+        eyebrow="06 · Get in Touch"
+        title="Let's Build Together"
+        description="Open for frontend internships, AI prototypes, hackathon collaborations, and interesting technical conversations."
+      />
+
+      {/* Availability Banner */}
       <motion.div
-        initial={{ opacity: 0, x: embedded ? 0 : -30, y: embedded ? 16 : 0 }}
-        {...(embedded
-          ? { animate: { opacity: 1, y: 0 } }
-          : { whileInView: { opacity: 1, x: 0 }, viewport: { once: true } })}
-        transition={{ duration: 0.5 }}
-        className={`${embedded ? 'p-6' : 'lg:col-span-5 p-8'} glass rounded-2xl flex flex-col justify-between`}
+        variants={sectionItemVariants}
+        className="pf-card-static rounded-2xl p-4 sm:p-5 mb-4 flex flex-wrap items-center justify-between gap-3"
       >
-        <div>
-          <h3 className="text-xl font-bold text-white mb-3">Let&apos;s Build Together</h3>
-          <p className="text-sm text-slate-400 leading-relaxed mb-6">
-            Have a question, feedback, or a project concept in mind? Feel free to reach out. I am open to discussing collaborations, internships, and data-centric ideas.
-          </p>
-
-          <div className="flex flex-col gap-5">
-            <div className="flex items-center gap-4 group">
-              <div className="p-3 rounded-xl bg-white/5 border border-white/5 text-cyan-400 group-hover:scale-110 transition-transform">
-                <Mail className="h-5 w-5" />
-              </div>
-              <div className="min-w-0">
-                <span className="block text-[10px] text-slate-400 uppercase tracking-wider font-mono">Email Address</span>
-                <a href="mailto:sudipseth416@gmail.com" className="text-sm font-semibold text-slate-200 hover:text-cyan-400 transition-colors break-all">
-                  sudipseth416@gmail.com
-                </a>
-              </div>
+        <div className="flex items-center gap-3 min-w-0">
+          <span
+            className="relative flex h-2.5 w-2.5 shrink-0"
+            aria-hidden="true"
+          >
+            <span
+              className="absolute inline-flex h-full w-full rounded-full opacity-75 animate-ping"
+              style={{ background: 'var(--sec-accent)' }}
+            />
+            <span
+              className="relative inline-flex h-2.5 w-2.5 rounded-full"
+              style={{ background: 'var(--sec-accent)' }}
+            />
+          </span>
+          <div className="min-w-0">
+            <div
+              className="text-[16px] sm:text-[17px] font-bold tracking-tight"
+              style={{ color: 'var(--pf-text)' }}
+            >
+              Available for collaborations &amp; internships
             </div>
+            <div
+              className="text-[13px] mt-0.5"
+              style={{ color: 'var(--pf-muted)' }}
+            >
+              Based in Kolkata, India · Usually replies within 24 hours
+            </div>
+          </div>
+        </div>
+        <span
+          className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-mono uppercase tracking-wider font-semibold"
+          style={{
+            background: 'var(--sec-soft)',
+            color: 'var(--sec-accent)',
+            border: '1px solid var(--sec-border)',
+          }}
+        >
+          <MapPin className="h-3 w-3" />
+          IST (UTC+5:30)
+        </span>
+      </motion.div>
 
-            <div className="flex items-center gap-4 group">
-              <div className="p-3 rounded-xl bg-white/5 border border-white/5 text-cyan-400 group-hover:scale-110 transition-transform">
-                <MapPin className="h-5 w-5" />
+      {/* Quick Contact Channels */}
+      <motion.div
+        variants={sectionItemVariants}
+        className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4"
+      >
+        <div className="pf-card rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div
+              className="h-10 w-10 rounded-xl shrink-0 flex items-center justify-center border"
+              style={{
+                background: 'var(--sec-soft)',
+                borderColor: 'var(--sec-border)',
+                color: 'var(--sec-accent)',
+              }}
+            >
+              <Mail className="h-4 w-4" />
+            </div>
+            <div className="min-w-0">
+              <div
+                className="text-[10px] font-mono uppercase tracking-wider"
+                style={{ color: 'var(--pf-muted)' }}
+              >
+                Email
               </div>
-              <div>
-                <span className="block text-[10px] text-slate-400 uppercase tracking-wider font-mono">Location</span>
-                <span className="text-sm font-semibold text-slate-200">
-                  West Bengal, India
+              <a
+                href={`mailto:${EMAIL}`}
+                className="block text-[14.5px] font-semibold truncate hover:underline"
+                style={{ color: 'var(--pf-text)' }}
+              >
+                {EMAIL}
+              </a>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => handleCopy(EMAIL, 'email')}
+            aria-label="Copy email address"
+            className="h-8 w-8 shrink-0 rounded-lg pf-chip flex items-center justify-center cursor-pointer transition-colors hover:border-[var(--sec-accent)]"
+            style={{ color: copied === 'email' ? 'var(--sec-accent)' : 'var(--pf-text-secondary)' }}
+          >
+            <AnimatePresence mode="wait" initial={false}>
+              {copied === 'email' ? (
+                <motion.span
+                  key="check"
+                  initial={{ scale: 0.6, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.6, opacity: 0 }}
+                  transition={{ duration: 0.16 }}
+                >
+                  <Check className="h-3.5 w-3.5" />
+                </motion.span>
+              ) : (
+                <motion.span
+                  key="copy"
+                  initial={{ scale: 0.6, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.6, opacity: 0 }}
+                  transition={{ duration: 0.16 }}
+                >
+                  <Copy className="h-3.5 w-3.5" />
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </button>
+        </div>
+
+        <div className="pf-card rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div
+              className="h-10 w-10 rounded-xl shrink-0 flex items-center justify-center border"
+              style={{
+                background: 'var(--sec-soft)',
+                borderColor: 'var(--sec-border)',
+                color: 'var(--sec-accent)',
+              }}
+            >
+              <Phone className="h-4 w-4" />
+            </div>
+            <div className="min-w-0">
+              <div
+                className="text-[10px] font-mono uppercase tracking-wider"
+                style={{ color: 'var(--pf-muted)' }}
+              >
+                Phone
+              </div>
+              <a
+                href={`tel:${PHONE.replace(/-/g, '')}`}
+                className="block text-[14.5px] font-semibold truncate tabular-nums hover:underline"
+                style={{ color: 'var(--pf-text)' }}
+              >
+                {PHONE}
+              </a>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => handleCopy(PHONE, 'phone')}
+            aria-label="Copy phone number"
+            className="h-8 w-8 shrink-0 rounded-lg pf-chip flex items-center justify-center cursor-pointer transition-colors hover:border-[var(--sec-accent)]"
+            style={{ color: copied === 'phone' ? 'var(--sec-accent)' : 'var(--pf-text-secondary)' }}
+          >
+            <AnimatePresence mode="wait" initial={false}>
+              {copied === 'phone' ? (
+                <motion.span
+                  key="check"
+                  initial={{ scale: 0.6, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.6, opacity: 0 }}
+                  transition={{ duration: 0.16 }}
+                >
+                  <Check className="h-3.5 w-3.5" />
+                </motion.span>
+              ) : (
+                <motion.span
+                  key="copy"
+                  initial={{ scale: 0.6, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.6, opacity: 0 }}
+                  transition={{ duration: 0.16 }}
+                >
+                  <Copy className="h-3.5 w-3.5" />
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </button>
+        </div>
+      </motion.div>
+
+      {/* Social Links Row */}
+      <motion.div
+        variants={sectionItemVariants}
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 mb-5"
+      >
+        {socials.map((soc) => {
+          const Icon = soc.icon;
+          return (
+            <a
+              key={soc.name}
+              href={soc.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="pf-card rounded-xl px-3.5 py-3 flex items-center justify-between gap-2 group"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <Icon className="h-4 w-4 shrink-0" />
+                <div className="min-w-0">
+                  <div
+                    className="text-[12px] font-semibold leading-none"
+                    style={{ color: 'var(--pf-text)' }}
+                  >
+                    {soc.name}
+                  </div>
+                  <div
+                    className="text-[10.5px] truncate mt-1"
+                    style={{ color: 'var(--pf-muted)' }}
+                  >
+                    {soc.handle}
+                  </div>
+                </div>
+              </div>
+              <ArrowUpRight
+                className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                style={{ color: 'var(--pf-muted)' }}
+              />
+            </a>
+          );
+        })}
+      </motion.div>
+
+      {/* Message Form */}
+      <motion.div
+        variants={sectionItemVariants}
+        className="pf-card-static rounded-2xl p-5 sm:p-6 relative overflow-hidden"
+      >
+        <AnimatePresence mode="wait">
+          {submitted ? (
+            <motion.div
+              key="success"
+              initial={{ opacity: 0, scale: 0.94 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.94 }}
+              transition={{ duration: 0.3, ease: EDITORIAL_EASE }}
+              className="py-10 flex flex-col items-center justify-center text-center"
+            >
+              <div
+                className="h-14 w-14 rounded-2xl flex items-center justify-center mb-4 border"
+                style={{
+                  background: 'var(--sec-soft)',
+                  borderColor: 'var(--sec-border)',
+                  color: 'var(--sec-accent)',
+                }}
+              >
+                <CheckCircle2 className="h-7 w-7" />
+              </div>
+              <h3
+                className="text-lg font-bold tracking-tight mb-1.5"
+                style={{ color: 'var(--pf-text)' }}
+              >
+                Draft Ready to Send
+              </h3>
+              <p
+                className="text-[13px] max-w-sm leading-relaxed mb-5"
+                style={{ color: 'var(--pf-text-secondary)' }}
+              >
+                Your email client has been opened with your message pre-filled. Just hit send to reach Sudip directly.
+              </p>
+              <button
+                type="button"
+                onClick={() => setSubmitted(false)}
+                className="rounded-full px-4 py-2 text-xs font-semibold pf-chip cursor-pointer"
+                style={{ color: 'var(--pf-text)' }}
+              >
+                Write another message
+              </button>
+            </motion.div>
+          ) : (
+            <motion.form
+              key="form"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.25 }}
+              onSubmit={handleSubmit}
+              className="flex flex-col gap-4"
+            >
+              <div className="flex items-center justify-between">
+                <h4
+                  className="text-xs font-mono uppercase tracking-[0.18em] font-semibold"
+                  style={{ color: 'var(--pf-text)' }}
+                >
+                  Send a Message
+                </h4>
+                <span
+                  className="text-[10px] font-mono"
+                  style={{ color: 'var(--pf-muted)' }}
+                >
+                  * Required
                 </span>
               </div>
-            </div>
-          </div>
-        </div>
 
-        {/* Social Dock */}
-        <div className={`${embedded ? 'mt-7 pt-6' : 'mt-12 pt-8'} border-t border-white/5`}>
-          <span className="block text-[10px] text-slate-400 uppercase tracking-wider font-mono mb-4">Connect Socially</span>
-          <div className="flex items-center gap-4">
-            <a
-              href="https://github.com/sudipseth416-cmyk"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="GitHub"
-              className="p-3 rounded-full bg-white/5 border border-white/5 text-slate-400 hover:text-cyan-400 hover:scale-110 transition-all duration-300"
-            >
-              <GithubIcon className="h-5 w-5" />
-            </a>
-            <a
-              href="https://www.linkedin.com/in/sudip-seth-491066325"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="LinkedIn"
-              className="p-3 rounded-full bg-white/5 border border-white/5 text-slate-400 hover:text-cyan-400 hover:scale-110 transition-all duration-300"
-            >
-              <LinkedinIcon className="h-5 w-5" />
-            </a>
-            <a
-              href="https://www.instagram.com/soft_glitch_2007"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Instagram"
-              className="p-3 rounded-full bg-white/5 border border-white/5 text-slate-400 hover:text-cyan-400 hover:scale-110 transition-all duration-300"
-            >
-              <InstagramIcon className="h-5 w-5" />
-            </a>
-          </div>
-        </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor={`${idPrefix}name`}
+                    className="text-[11px] font-mono"
+                    style={{ color: 'var(--pf-muted)' }}
+                  >
+                    Name *
+                  </label>
+                  <input
+                    type="text"
+                    id={`${idPrefix}name`}
+                    name="name"
+                    required
+                    value={form.name}
+                    onChange={handleChange}
+                    className="pf-input rounded-xl px-4 py-3 text-[15px]"
+                    placeholder="Your full name"
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor={`${idPrefix}email`}
+                    className="text-[11px] font-mono"
+                    style={{ color: 'var(--pf-muted)' }}
+                  >
+                    Email *
+                  </label>
+                  <input
+                    type="email"
+                    id={`${idPrefix}email`}
+                    name="email"
+                    required
+                    value={form.email}
+                    onChange={handleChange}
+                    className="pf-input rounded-xl px-4 py-3 text-[15px]"
+                    placeholder="you@domain.com"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor={`${idPrefix}subject`}
+                  className="text-[11px] font-mono"
+                  style={{ color: 'var(--pf-muted)' }}
+                >
+                  Subject
+                </label>
+                <input
+                  type="text"
+                  id={`${idPrefix}subject`}
+                  name="subject"
+                  value={form.subject}
+                  onChange={handleChange}
+                  className="pf-input rounded-xl px-4 py-3 text-[15px]"
+                  placeholder="Internship, project collaboration, or just hello"
+                />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor={`${idPrefix}message`}
+                  className="text-[11px] font-mono"
+                  style={{ color: 'var(--pf-muted)' }}
+                >
+                  Message *
+                </label>
+                <textarea
+                  id={`${idPrefix}message`}
+                  name="message"
+                  required
+                  rows={embedded ? 3 : 4}
+                  value={form.message}
+                  onChange={handleChange}
+                  className="pf-input rounded-xl px-4 py-3 text-[15px] resize-none"
+                  placeholder="Share a quick note about your idea or opportunity..."
+                />
+              </div>
+
+              <motion.button
+                type="submit"
+                whileHover={{ y: -1 }}
+                whileTap={{ scale: 0.985 }}
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl py-3 text-[13px] font-semibold cursor-pointer transition-opacity hover:opacity-95"
+                style={{
+                  background: 'var(--pf-contrast-bg)',
+                  color: 'var(--pf-contrast-fg)',
+                }}
+              >
+                <span>Compose &amp; Send Message</span>
+                <Send className="h-3.5 w-3.5" />
+              </motion.button>
+            </motion.form>
+          )}
+        </AnimatePresence>
       </motion.div>
-
-      {/* Right Form Panel */}
-      <motion.div
-        initial={{ opacity: 0, x: embedded ? 0 : 30, y: embedded ? 16 : 0 }}
-        {...(embedded
-          ? { animate: { opacity: 1, y: 0 } }
-          : { whileInView: { opacity: 1, x: 0 }, viewport: { once: true } })}
-        transition={{ duration: 0.5, delay: embedded ? 0.08 : 0 }}
-        className={`${embedded ? 'p-6' : 'lg:col-span-7 p-8'} glass rounded-2xl relative`}
-      >
-        {submitted ? (
-          <div className="absolute inset-0 flex flex-col justify-center items-center text-center p-8 bg-[#030712]/90 backdrop-blur-md rounded-2xl z-20">
-            <CheckCircle className="h-16 w-16 text-cyan-400 mb-4 animate-bounce" />
-            <h3 className="text-xl font-bold text-white mb-2">Message Pre-filled!</h3>
-            <p className="text-sm text-slate-400 max-w-sm">
-              Your mail client has been opened with your message. Please click send in your application to dispatch the mail!
-            </p>
-          </div>
-        ) : null}
-
-        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-          <div className={`grid grid-cols-1 gap-5 ${embedded ? 'sm:grid-cols-2' : 'md:grid-cols-2 md:gap-6'}`}>
-            <div className="flex flex-col">
-              <label htmlFor={`${idPrefix}name`} className="text-xs font-mono text-slate-400 mb-2">Name *</label>
-              <input
-                type="text"
-                id={`${idPrefix}name`}
-                name="name"
-                required
-                value={form.name}
-                onChange={handleChange}
-                className="glass border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-cyan-400 transition-colors"
-                placeholder="Enter your name"
-              />
-            </div>
-
-            <div className="flex flex-col">
-              <label htmlFor={`${idPrefix}email`} className="text-xs font-mono text-slate-400 mb-2">Email *</label>
-              <input
-                type="email"
-                id={`${idPrefix}email`}
-                name="email"
-                required
-                value={form.email}
-                onChange={handleChange}
-                className="glass border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-cyan-400 transition-colors"
-                placeholder="name@example.com"
-              />
-            </div>
-          </div>
-
-          <div className="flex flex-col">
-            <label htmlFor={`${idPrefix}subject`} className="text-xs font-mono text-slate-400 mb-2">Subject</label>
-            <input
-              type="text"
-              id={`${idPrefix}subject`}
-              name="subject"
-              value={form.subject}
-              onChange={handleChange}
-              className="glass border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-cyan-400 transition-colors"
-              placeholder="How can I help you?"
-            />
-          </div>
-
-          <div className="flex flex-col">
-            <label htmlFor={`${idPrefix}message`} className="text-xs font-mono text-slate-400 mb-2">Message *</label>
-            <textarea
-              id={`${idPrefix}message`}
-              name="message"
-              required
-              rows={embedded ? 4 : 5}
-              value={form.message}
-              onChange={handleChange}
-              className="glass border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-cyan-400 transition-colors resize-none"
-              placeholder="Tell me about your thoughts..."
-            />
-          </div>
-
-          <button
-            type="submit"
-            className="w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-500 py-3 text-sm font-semibold text-black hover:opacity-90 active:scale-[0.98] transition-all duration-300"
-          >
-            <span>Launch Message</span>
-            <Send className="h-4 w-4" />
-          </button>
-        </form>
-      </motion.div>
-    </div>
+    </SectionFrame>
   );
 
-  if (embedded) {
-    return <div className="w-full">{grid}</div>;
-  }
+  if (embedded) return inner;
 
   return (
     <section id="contact" className="py-24 relative overflow-hidden">
-      <div className="mx-auto max-w-7xl px-6 relative z-10">
-        
-        <div className="text-center mb-16">
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/30 bg-rose-500/5 px-3 py-1 text-xs font-medium text-rose-400 mb-3"
-          >
-            <Mail className="h-3.5 w-3.5" />
-            <span>Connection</span>
-          </motion.div>
-          <motion.h2
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="text-3xl font-bold sm:text-4xl tracking-tight"
-          >
-            📩 Contact Me
-          </motion.h2>
-        </div>
-
-        {grid}
-
-      </div>
+      <div className="mx-auto max-w-5xl px-6 relative z-10">{inner}</div>
     </section>
   );
 }

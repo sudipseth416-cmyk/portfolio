@@ -1,128 +1,246 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Calendar, Award, BookOpen, GraduationCap } from 'lucide-react';
+import {
+  Award,
+  Code2,
+  GitPullRequest,
+  GraduationCap,
+  HeartHandshake,
+  Sparkles,
+} from 'lucide-react';
+import {
+  EDITORIAL_EASE,
+  ScrollReveal,
+  SectionFrame,
+  SectionIntro,
+} from '@/components/ui/section-motion';
 
-const timelineData = [
+interface TimelineEntry {
+  period: string;
+  role: string;
+  org: string;
+  tag: string;
+  summary: string;
+  points: string[];
+  icon: React.ComponentType<{ className?: string }>;
+  current?: boolean;
+}
+
+const timeline: TimelineEntry[] = [
   {
-    date: '2025 - Present',
-    title: 'Frontend & AI Development',
-    sub: 'B.Tech CSE - 2nd Year',
-    desc: 'Bridging modern frontend technologies with AI models. Actively building dynamic, user-centric applications while exploring machine learning algorithms and data science paradigms.',
-    icon: BookOpen,
-    color: 'from-cyan-500/20 to-blue-500/20 border-cyan-500/30 text-cyan-400',
+    period: '2026 – 2027',
+    role: 'Gemini Student Ambassador',
+    org: 'Google Gemini · Campus Program',
+    tag: 'Ambassador',
+    summary:
+      'Selected to lead campus AI innovation, technical workshops, and student developer initiatives around generative AI workflows.',
+    points: [
+      'Driving hands-on AI learning sessions and peer experimentation on campus',
+      'Bridging student builders with modern developer tools and community resources',
+    ],
+    icon: Sparkles,
+    current: true,
   },
   {
-    date: '2024',
-    title: 'Advanced Python & Software Engineering',
-    sub: 'LetsUpgrade Certification & Projects',
-    desc: 'Completed an intensive Python bootcamp, mastering object-oriented design, syntax architectures, and building real-world projects that solve practical problems efficiently.',
+    period: '2026 – 2027',
+    role: 'IIT Bombay Campus Ambassador',
+    org: 'IIT Bombay · Outreach & Tech',
+    tag: 'Ambassador',
+    summary:
+      'Appointed student representative coordinating outreach, participation, and technical engagements between campus peers and national events.',
+    points: [
+      'Organizing student outreach pipelines and event awareness across departments',
+      'Coordinating team participation for competitions and technical initiatives',
+    ],
     icon: Award,
-    color: 'from-indigo-500/20 to-purple-500/20 border-indigo-500/30 text-indigo-400',
+    current: true,
   },
   {
-    date: '2023 - Present',
-    title: 'Core Computer Science Foundation',
-    sub: 'Academic & Competitive Programming',
-    desc: 'Mastered foundational languages including C, Java, and Python. Consistently solving complex algorithmic challenges on HackerRank and CodeChef to forge strong analytical and logic-building skills.',
+    period: '2026',
+    role: 'Open Source Contributor',
+    org: "GSSoC'26 & SSoC'26",
+    tag: 'Open Source',
+    summary:
+      'Selected contributor for both GirlScript Summer of Code and Social Summer of Code, shipping collaborative fixes and UI enhancements.',
+    points: [
+      'Working across Git/GitHub PR workflows, issue triage, and peer code reviews',
+      'Contributing clean frontend and Python improvements to public repositories',
+    ],
+    icon: GitPullRequest,
+    current: true,
+  },
+  {
+    period: 'Oct 2025 – Present',
+    role: 'B.Tech in Computer Science & Engineering',
+    org: 'Techno Main Salt Lake · Kolkata',
+    tag: 'Education',
+    summary:
+      '2nd-year undergraduate maintaining an 8.46 SGPA while building full-stack web apps, AI prototypes, and competitive hackathon solutions.',
+    points: [
+      'Core coursework: DSA, OOP, DBMS, Operating Systems, and Web Development',
+      'Finalist & award winner across multiple national and regional hackathons',
+    ],
     icon: GraduationCap,
-    color: 'from-purple-500/20 to-rose-500/20 border-purple-500/30 text-purple-400',
+    current: true,
+  },
+  {
+    period: '2023 – Present',
+    role: 'Yoga Teacher & Student Mentor',
+    org: 'Community & Wellness Leadership',
+    tag: 'Leadership',
+    summary:
+      'Mentoring 70+ students in physical fitness, mental discipline, and holistic wellness through structured training regimens.',
+    points: [
+      'Designed repeatable coaching sessions balancing focus, resilience, and consistency',
+      'National-level athlete experience (1st Rank, NYSF National Games 2021)',
+    ],
+    icon: HeartHandshake,
+  },
+  {
+    period: '2024',
+    role: 'Python & Software Engineering Bootcamp',
+    org: 'LetsUpgrade Certification',
+    tag: 'Certification',
+    summary:
+      'Intensive certification program strengthening object-oriented programming, clean syntax patterns, and practical problem solving in Python.',
+    points: [
+      'Built foundational automation and logic-driven Python mini-projects',
+    ],
+    icon: Code2,
   },
 ];
 
 export default function Experience({ embedded = false }: { embedded?: boolean }) {
-  const timeline = (
-    <div className={`relative ${embedded ? 'w-full' : 'max-w-3xl mx-auto'}`}>
-      {/* Vertical Line */}
-      <div className={`absolute top-0 h-full w-[2px] bg-slate-800 ${embedded ? 'left-4' : 'left-4 sm:left-1/2 transform sm:-translate-x-1/2'}`} />
+  const inner = (
+    <SectionFrame embedded={embedded} className="space-y-8 sm:space-y-10 pb-10">
+      <SectionIntro
+        embedded={embedded}
+        eyebrow="04 · Journey"
+        title="Experience & Timeline"
+        description="A blend of campus leadership, open-source engineering, academic rigor, and community mentorship."
+      />
 
-      {/* Timeline Nodes */}
-      <div className={`flex flex-col ${embedded ? 'gap-6' : 'gap-12'}`}>
-        {timelineData.map((item, index) => {
-          const Icon = item.icon;
-          const isEven = index % 2 === 0;
+      <div className="relative">
+        {/* Animated Vertical Spine */}
+        <motion.div
+          initial={{ scaleY: 0 }}
+          animate={{ scaleY: 1 }}
+          transition={{ duration: 0.9, ease: EDITORIAL_EASE }}
+          className="absolute left-[17px] top-2 bottom-2 w-[1.5px] origin-top rounded-full"
+          style={{
+            background:
+              'linear-gradient(180deg, var(--sec-accent) 0%, var(--pf-border-strong) 45%, var(--pf-border) 100%)',
+          }}
+        />
 
-          return (
-            <div
-              key={item.title}
-              className={`flex flex-col items-start justify-between relative ${
-                embedded ? '' : `sm:flex-row ${isEven ? 'sm:flex-row-reverse' : ''}`
-              }`}
-            >
-              {/* Circle Node Icon */}
-              <div className={`absolute top-1.5 h-9 w-9 rounded-full bg-[#030712] border-2 border-slate-700 flex items-center justify-center transform -translate-x-1/2 z-20 ${embedded ? 'left-4' : 'left-4 sm:left-1/2'}`}>
-                <Icon className="h-4 w-4 text-cyan-400" />
-              </div>
-
-              {/* Content Card */}
-              <motion.div
-                initial={{ opacity: 0, x: embedded ? 16 : isEven ? 40 : -40 }}
-                {...(embedded
-                  ? { animate: { opacity: 1, x: 0 } }
-                  : { whileInView: { opacity: 1, x: 0 }, viewport: { once: true, margin: '-100px' } })}
-                transition={{ duration: 0.5, delay: embedded ? index * 0.08 : 0.1 }}
-                className={`w-full relative ${embedded ? 'pl-12' : 'sm:w-[44%] pl-12 sm:pl-0'}`}
+        <div className="flex flex-col gap-4 sm:gap-5">
+          {timeline.map((item, idx) => {
+            const Icon = item.icon;
+            return (
+              <ScrollReveal
+                key={`${item.role}-${item.period}`}
+                direction="up"
+                delay={Math.min(idx * 0.04, 0.16)}
+                className="relative pl-12 group"
               >
-                <div className={`glass p-5 sm:p-6 rounded-2xl bg-gradient-to-br ${item.color} border hover:border-cyan-500/30 transition-colors`}>
-                  <span className="text-[10px] font-mono font-bold tracking-wider text-cyan-400 block mb-2">
-                    {item.date}
-                  </span>
-                  <h3 className="text-base font-bold text-white mb-1">
-                    {item.title}
-                  </h3>
-                  <h4 className="text-xs font-semibold text-slate-400 mb-3">
-                    {item.sub}
-                  </h4>
-                  <p className="text-xs text-slate-400 leading-relaxed">
-                    {item.desc}
-                  </p>
+                {/* Node Indicator */}
+                <div
+                  className="absolute left-0 top-3.5 flex h-[35px] w-[35px] items-center justify-center rounded-xl border transition-transform duration-300 group-hover:scale-105"
+                  style={{
+                    background: item.current ? 'var(--sec-soft)' : 'var(--pf-surface-strong)',
+                    borderColor: item.current ? 'var(--sec-border)' : 'var(--pf-border-strong)',
+                    color: item.current ? 'var(--sec-accent)' : 'var(--pf-text-secondary)',
+                    backdropFilter: 'blur(12px)',
+                  }}
+                >
+                  <Icon className="h-4 w-4" />
                 </div>
-              </motion.div>
 
-              {/* Spacer for Desktop alignment */}
-              {!embedded && <div className="hidden sm:block w-[44%]" />}
-            </div>
-          );
-        })}
+                {/* Entry Card */}
+                <motion.article
+                  whileHover={{ y: -2 }}
+                  transition={{ duration: 0.2, ease: EDITORIAL_EASE }}
+                  className="pf-card rounded-2xl p-4 sm:p-5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className="text-[10.5px] font-mono font-semibold tracking-wider tabular-nums"
+                        style={{ color: 'var(--sec-accent)' }}
+                      >
+                        {item.period}
+                      </span>
+                      {item.current && (
+                        <span
+                          className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9.5px] font-mono uppercase tracking-wider font-semibold"
+                          style={{
+                            background: 'var(--sec-soft)',
+                            color: 'var(--sec-accent)',
+                          }}
+                        >
+                          <span
+                            className="h-1.5 w-1.5 rounded-full animate-pulse"
+                            style={{ background: 'var(--sec-accent)' }}
+                          />
+                          Active
+                        </span>
+                      )}
+                    </div>
+                    <span className="pf-chip rounded-full px-2.5 py-0.5 text-[10px] font-medium">
+                      {item.tag}
+                    </span>
+                  </div>
+
+                  <h3
+                    className="font-display text-[18px] sm:text-[21px] font-bold tracking-[-0.025em] leading-snug"
+                    style={{ color: 'var(--pf-text)' }}
+                  >
+                    {item.role}
+                  </h3>
+                  <div
+                    className="text-[13px] font-medium mb-3"
+                    style={{ color: 'var(--pf-muted)' }}
+                  >
+                    {item.org}
+                  </div>
+
+                  <p
+                    className="text-[14.5px] sm:text-[15.5px] leading-[1.68] mb-3.5"
+                    style={{ color: 'var(--pf-text-secondary)' }}
+                  >
+                    {item.summary}
+                  </p>
+
+                  <div className="space-y-2">
+                    {item.points.map((pt) => (
+                      <div
+                        key={pt}
+                        className="flex items-start gap-2.5 text-[13.5px] leading-relaxed"
+                        style={{ color: 'var(--pf-muted)' }}
+                      >
+                        <span
+                          className="mt-[8px] h-1.5 w-1.5 rounded-full shrink-0"
+                          style={{ background: 'var(--sec-accent)' }}
+                        />
+                        <span>{pt}</span>
+                      </div>
+                    ))}
+                  </div>
+                </motion.article>
+              </ScrollReveal>
+            );
+          })}
+        </div>
       </div>
-    </div>
+    </SectionFrame>
   );
 
-  if (embedded) {
-    return <div className="w-full py-1">{timeline}</div>;
-  }
+  if (embedded) return inner;
 
   return (
     <section id="experience" className="py-24 relative overflow-hidden">
-      <div className="mx-auto max-w-7xl px-6 relative z-10">
-        
-        {/* Section Title */}
-        <div className="text-center mb-20">
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-1.5 rounded-full border border-purple-500/30 bg-purple-500/5 px-3 py-1 text-xs font-medium text-purple-400 mb-3"
-          >
-            <Calendar className="h-3.5 w-3.5" />
-            <span>Timeline</span>
-          </motion.div>
-          <motion.h2
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="text-3xl font-bold sm:text-4xl tracking-tight"
-          >
-            📚 Experience & Timeline
-          </motion.h2>
-        </div>
-
-        {/* Timeline Layout */}
-        {timeline}
-
-      </div>
+      <div className="mx-auto max-w-5xl px-6 relative z-10">{inner}</div>
     </section>
   );
 }

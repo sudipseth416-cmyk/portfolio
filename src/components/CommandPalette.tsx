@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, User, Code, Briefcase, Calendar, Mail, FileText, Sparkles } from 'lucide-react';
-import { GithubIcon, LinkedinIcon } from './icons';
+import { Search, User, Code, Briefcase, Calendar, Trophy, Mail, FileText, Sparkles } from 'lucide-react';
+import { GithubIcon, InstagramIcon, LinkedinIcon, XIcon } from './icons';
 import confetti from 'canvas-confetti';
 
 interface CommandItem {
@@ -78,8 +78,15 @@ export default function CommandPalette() {
     {
       icon: Calendar,
       title: 'Navigate to Experience',
-      desc: 'Jump directly to my timeline and certification journey',
+      desc: 'Jump directly to leadership roles, ambassadorships & timeline',
       action: () => navigateTo('experience'),
+      category: 'Navigation',
+    },
+    {
+      icon: Trophy,
+      title: 'Navigate to Achievements',
+      desc: 'Explore hackathon awards, honors & scholarships',
+      action: () => navigateTo('achievements'),
       category: 'Navigation',
     },
     {
@@ -123,6 +130,26 @@ export default function CommandPalette() {
       category: 'Links',
     },
     {
+      icon: InstagramIcon,
+      title: 'Follow on Instagram',
+      desc: '@soft_glitch_2007',
+      action: () => {
+        setIsOpen(false);
+        window.open('https://www.instagram.com/soft_glitch_2007?evlk=MXQzd3J3MmFrMGMweg==', '_blank');
+      },
+      category: 'Links',
+    },
+    {
+      icon: XIcon,
+      title: 'Follow on X (Twitter)',
+      desc: '@sudip74397',
+      action: () => {
+        setIsOpen(false);
+        window.open('https://x.com/sudip74397', '_blank');
+      },
+      category: 'Links',
+    },
+    {
       icon: Sparkles,
       title: 'Trigger Particle Burst',
       desc: 'Activate a colorful canvas-confetti particle spray',
@@ -140,8 +167,8 @@ export default function CommandPalette() {
 
   return (
     <>
-      {/* Floating help tip */}
-      <div className="fixed bottom-6 left-6 z-40 hidden md:block">
+      {/* Floating help tip (cleared past bottom-left Next.js dev indicator) */}
+      <div className="fixed bottom-5 left-16 z-40 hidden md:block">
         <button
           onClick={() => setIsOpen(true)}
           className="flex items-center gap-2 px-3 py-1.5 rounded-full glass hover:border-cyan-500/40 text-[10px] text-slate-400 hover:text-white font-mono transition-all duration-300"
