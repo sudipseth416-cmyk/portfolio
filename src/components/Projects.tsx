@@ -13,7 +13,9 @@ import {
   HeartPulse,
   Keyboard,
   Leaf,
+  MapPin,
   Pill,
+  PlayCircle,
   Sparkles,
   Trophy,
 } from 'lucide-react';
@@ -34,6 +36,7 @@ export interface ProjectItem {
   category: 'AI / ML' | 'Full-Stack' | 'Web Apps';
   desc: string;
   note?: string;
+  noteLabel?: string;
   highlights: string[];
   tech: string[];
   badge?: string;
@@ -44,6 +47,7 @@ export interface ProjectItem {
   imageFit?: 'cover' | 'contain';
   imageBg?: string;
   liveUrl?: string;
+  demoUrl?: string;
   repoUrl?: string;
   relatedLinks?: ProjectLink[];
   drop?: number;
@@ -225,6 +229,33 @@ export const PROJECTS: ProjectItem[] = [
     repoUrl: 'https://github.com/sudipseth416-cmyk/cropcare.1',
     drop: 6,
   },
+  {
+    id: 'umangon',
+    index: '08',
+    title: 'Umangon',
+    tagline: 'উমাঙ্গন · তোমার পুজো, তোমার পথ।',
+    category: 'Web Apps',
+    desc: "A free, bilingual web app built to make Kolkata's Durga Puja pandal-hopping easier and more enjoyable — discover pandals, plan your pandal-hopping routes, and share your live location with friends and family in Bengali or English.",
+    noteLabel: 'Milestone',
+    note: 'Crossed 60+ users and 50+ registrations — an early milestone with plenty of improvements ahead for Durga Puja.',
+    highlights: [
+      'Discover Durga Puja pandals across Kolkata from a single web app',
+      'Plan personalized pandal-hopping routes for a smoother Puja experience',
+      'Share your live location with friends and family while hopping',
+      'Explore seamlessly in both Bengali and English (bilingual experience)',
+    ],
+    tech: ['Web App', 'Bilingual (BN / EN)', 'Route Planning', 'Live Location'],
+    badge: '60+ Users',
+    tone: 4,
+    accent: '#c81e1e',
+    icon: MapPin,
+    image: '/umangon.jpg',
+    imageFit: 'contain',
+    imageBg: '#FDF6E6',
+    liveUrl: 'https://umangon.web.app/',
+    demoUrl: 'https://www.youtube.com/watch?v=Y5Wp34Bqu7I&feature=youtu.be',
+    drop: 16,
+  },
 ];
 
 export default function Projects({ embedded = false }: { embedded?: boolean }) {
@@ -263,6 +294,7 @@ export default function Projects({ embedded = false }: { embedded?: boolean }) {
     const Icon = p.icon;
     const links: ProjectLink[] = [];
     if (p.liveUrl) links.push({ label: 'Live', href: p.liveUrl });
+    if (p.demoUrl) links.push({ label: 'Demo', href: p.demoUrl });
     if (p.repoUrl) links.push({ label: 'Repo', href: p.repoUrl });
     return {
       id: p.id,
@@ -499,7 +531,9 @@ export default function Projects({ embedded = false }: { embedded?: boolean }) {
                       color: 'var(--pf-text)',
                     }}
                   >
-                    <strong style={{ color: selectedProject.accent }}>Demo tip: </strong>
+                    <strong style={{ color: selectedProject.accent }}>
+                      {selectedProject.noteLabel ?? 'Demo tip'}:{' '}
+                    </strong>
                     {selectedProject.note}
                   </div>
                 )}
@@ -581,6 +615,19 @@ export default function Projects({ embedded = false }: { embedded?: boolean }) {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2.5">
+                    {selectedProject.demoUrl && (
+                      <a
+                        href={selectedProject.demoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[13.5px] font-semibold pf-chip transition-colors hover:border-[var(--sec-accent)]"
+                        style={{ color: 'var(--pf-text)' }}
+                      >
+                        <PlayCircle className="h-4 w-4" style={{ color: selectedProject.accent }} />
+                        <span>Watch Demo</span>
+                        <ArrowUpRight className="h-3.5 w-3.5 opacity-60" />
+                      </a>
+                    )}
                     {selectedProject.repoUrl && (
                       <a
                         href={selectedProject.repoUrl}

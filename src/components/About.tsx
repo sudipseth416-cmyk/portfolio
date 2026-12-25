@@ -39,7 +39,7 @@ const marqueeItems = [
 
 const stats = [
   { value: 8.46, decimals: 2, suffix: '', label: 'B.Tech SGPA', note: 'CSE · 2nd Year' },
-  { value: 7, decimals: 0, suffix: '+', label: 'Built Projects', note: 'AI, Full-Stack & Web' },
+  { value: 8, decimals: 0, suffix: '+', label: 'Built Projects', note: 'AI, Full-Stack & Web' },
   { value: 3, decimals: 0, suffix: '×', label: 'Hackathon Honors', note: 'Finalist & Award Winner' },
   { value: 70, decimals: 0, suffix: '+', label: 'Students Mentored', note: 'Yoga & Discipline' },
 ];
