@@ -1,32 +1,128 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, type ReactNode } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MessageSquareCode, X, Send, Sparkles, User, Bot } from 'lucide-react';
+import Image from 'next/image';
+import {
+  X,
+  Send,
+  User,
+  RotateCcw,
+  ArrowUpRight,
+  Download,
+  Compass,
+} from 'lucide-react';
+import {
+  getBabaResponse,
+  INITIAL_PRESETS,
+  type AssistantAction,
+} from '@/lib/assistantKnowledge';
 
 interface Message {
+  id: string;
   sender: 'user' | 'bot';
   text: string;
+  actions?: AssistantAction[];
+  suggestions?: string[];
 }
 
-const presetQuestions = [
-  { text: 'Tell me about your projects 🛠️', keyword: 'project' },
-  { text: 'What is your skill set? 💻', keyword: 'skill' },
-  { text: 'How can I reach you? 📩', keyword: 'contact' },
-  { text: 'Are you currently studying? 📚', keyword: 'study' },
-];
+const WELCOME_MESSAGE: Message = {
+  id: 'welcome',
+  sender: 'bot',
+  text: "Namaste! 🙏 I'm **Tech Baba**, Sudip Seth's portfolio guide. Ask me anything about his **8 projects**, **11 hackathon & leadership honors**, **skills**, **The Ornen Creature agency**, or **how to connect**!",
+  actions: [
+    { label: 'Explore Projects', type: 'section', target: 'projects' },
+    { label: 'Download CV', type: 'download', target: '/resume.pdf' },
+  ],
+  suggestions: INITIAL_PRESETS,
+};
+
+const BABA_LOGO = '/baba-assistant-logo.jpg';
+
+/** Parses inline **bold**, _italic_, `code`, and [label](url) safely into React nodes. */
+function renderInlineMarkdown(text: string): ReactNode[] {
+  const tokenRegex = /(\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*|`[^`]+`|_[^_]+_)/g;
+  const parts = text.split(tokenRegex);
+
+  return parts.map((part, idx) => {
+    const linkMatch = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part);
+    if (linkMatch) {
+      const [, label, href] = linkMatch;
+      const isDownload = href === '/resume.pdf';
+      const isExternal = href.startsWith('http');
+      return (
+        <a
+          key={idx}
+          href={href}
+          download={isDownload ? 'Sudip-Seth-CV.pdf' : undefined}
+          target={isExternal ? '_blank' : undefined}
+          rel={isExternal ? 'noopener noreferrer' : undefined}
+          className="text-amber-300 underline decoration-amber-400/50 underline-offset-2 font-semibold hover:text-cyan-300 transition-colors"
+        >
+          {label}
+        </a>
+      );
+    }
+
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return (
+        <strong key={idx} className="text-amber-200 font-semibold">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+
+    if (part.startsWith('`') && part.endsWith('`')) {
+      return (
+        <code
+          key={idx}
+          className="px-1.5 py-0.5 rounded bg-white/10 text-cyan-300 font-mono text-[10.5px]"
+        >
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+
+    if (part.startsWith('_') && part.endsWith('_') && part.length > 2) {
+      return (
+        <em key={idx} className="text-slate-300 italic">
+          {part.slice(1, -1)}
+        </em>
+      );
+    }
+
+    return <span key={idx}>{part}</span>;
+  });
+}
+
+function BabaAvatar({ size = 28, ring = true }: { size?: number; ring?: boolean }) {
+  return (
+    <div
+      className={`relative rounded-full overflow-hidden shrink-0 bg-[#0b0f19] ${
+        ring ? 'ring-1 ring-amber-400/60 shadow-[0_0_12px_rgba(245,158,11,0.28)]' : ''
+      }`}
+      style={{ width: size, height: size }}
+    >
+      <Image
+        src={BABA_LOGO}
+        alt="Tech Baba assistant logo"
+        fill
+        sizes={`${size}px`}
+        className="object-cover object-top"
+      />
+    </div>
+  );
+}
 
 export default function ChatWidget() {
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      sender: 'bot',
-      text: "Hi there! I am Sudip's virtual AI assistant. Ask me anything about his projects, skills, certifications, or how to contact him!",
-    },
-  ]);
+  const [messages, setMessages] = useState<Message[]>([WELCOME_MESSAGE]);
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+  const [showHint, setShowHint] = useState(true);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const replyTimerRef = useRef<number | null>(null);
+  const msgIdRef = useRef(0);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -34,172 +130,257 @@ export default function ChatWidget() {
     }
   }, [messages, isTyping]);
 
-  const getBotResponse = (query: string): string => {
-    const q = query.toLowerCase();
+  useEffect(() => {
+    return () => {
+      if (replyTimerRef.current) window.clearTimeout(replyTimerRef.current);
+    };
+  }, []);
 
-    if (q.includes('project') || q.includes('attendance') || q.includes('bot') || q.includes('tracker')) {
-      return "Sudip has built several projects: \n1. **Attendance Tracker**: A Python program helping college students track lectures across 8 semesters with a built-in 'Bunk Calculator'.\n2. **Friendship Bot**: A rule-based conversational script in Python.\n3. **Cyber Portfolio**: This Next.js 15 site with interactive WebGL particle dynamics!";
-    }
-    if (q.includes('skill') || q.includes('language') || q.includes('python') || q.includes('tech') || q.includes('code')) {
-      return "Sudip's programming skills include:\n- **Languages**: Python (Intermediate), JavaScript, HTML & CSS, and basic C.\n- **Concepts**: Logic building, structured problem solving, and basic Data Structures.\n- **Tools**: VS Code, Git & GitHub, CodeChef, and HackerRank.";
-    }
-    if (q.includes('contact') || q.includes('reach') || q.includes('email') || q.includes('hire') || q.includes('linkedin')) {
-      return "You can contact Sudip in several ways:\n- **Email**: [sudipseth416@gmail.com](mailto:sudipseth416@gmail.com)\n- **LinkedIn**: [Sudip Seth Profile](https://www.linkedin.com/in/sudip-seth-491066325)\n- **GitHub**: [@sudipseth416-cmyk](https://github.com/sudipseth416-cmyk)\n\nYou can also launch a direct email using the Contact Form on this site!";
-    }
-    if (q.includes('study') || q.includes('education') || q.includes('certif') || q.includes('bootcamp') || q.includes('letsupgrade')) {
-      return "Sudip is actively learning and building his credentials:\n- **Bootcamps**: Certified Python Bootcamp graduate from LetsUpgrade.\n- **Self-Directed Study**: Immersive syllabus covering Data Science, Algorithms, and Machine Learning foundations.\n- **Platforms**: Practicing regularly on CodeChef and HackerRank.";
-    }
-    if (q.includes('hello') || q.includes('hi ') || q.includes('hey') || q.includes('sup')) {
-      return "Hello! How can I help you explore Sudip's portfolio today?";
+  const runAction = (action: AssistantAction) => {
+    if (action.type === 'section') {
+      const targetEl = document.getElementById(action.target);
+      if (targetEl) {
+        const y = targetEl.getBoundingClientRect().top + window.pageYOffset - 80;
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      } else {
+        window.dispatchEvent(new CustomEvent('orbit:open-section', { detail: action.target }));
+      }
+      if (window.innerWidth < 640) setIsOpen(false);
+      return;
     }
 
-    return "I am not sure I understand that query completely. Try asking me about his 'projects', 'skills', 'certifications', or 'contact info'!";
+    if (action.type === 'download') {
+      const link = document.createElement('a');
+      link.href = action.target;
+      link.download = 'Sudip-Seth-CV.pdf';
+      link.click();
+      return;
+    }
+
+    window.open(action.target, '_blank', 'noopener,noreferrer');
   };
 
   const handleSend = (textToSend: string) => {
-    if (!textToSend.trim()) return;
+    const trimmed = textToSend.trim();
+    if (!trimmed || isTyping) return;
 
-    // User Message
-    const userMsg: Message = { sender: 'user', text: textToSend };
+    msgIdRef.current += 1;
+    const userMsgId = `u-${msgIdRef.current}`;
+    const userMsg: Message = {
+      id: userMsgId,
+      sender: 'user',
+      text: trimmed,
+    };
+
     setMessages((prev) => [...prev, userMsg]);
     setInput('');
     setIsTyping(true);
 
-    // Bot Response trigger
-    setTimeout(() => {
-      const responseText = getBotResponse(textToSend);
-      setMessages((prev) => [...prev, { sender: 'bot', text: responseText }]);
+    replyTimerRef.current = window.setTimeout(() => {
+      const reply = getBabaResponse(trimmed);
+      msgIdRef.current += 1;
+      const botMsgId = `b-${msgIdRef.current}`;
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: botMsgId,
+          sender: 'bot',
+          text: reply.text,
+          actions: reply.actions,
+          suggestions: reply.suggestions,
+        },
+      ]);
       setIsTyping(false);
-    }, 1000);
+    }, 520);
   };
 
-  return (
-    <div className="fixed bottom-6 right-6 z-40">
-      {/* Floating Action Button */}
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center justify-center h-14 w-14 rounded-full bg-gradient-to-r from-cyan-500 to-indigo-500 text-black hover:scale-105 hover:shadow-[0_0_20px_rgba(6,182,212,0.5)] active:scale-95 transition-all duration-300"
-      >
-        {isOpen ? <X className="h-6 w-6" /> : <MessageSquareCode className="h-6 w-6" />}
-      </button>
+  const handleReset = () => {
+    if (replyTimerRef.current) window.clearTimeout(replyTimerRef.current);
+    setIsTyping(false);
+    setMessages([WELCOME_MESSAGE]);
+  };
 
+  const toggleOpen = () => {
+    setIsOpen((prev) => !prev);
+    setShowHint(false);
+  };
+
+  const latestBotMessage = [...messages].reverse().find((m) => m.sender === 'bot');
+  const activeSuggestions = !isTyping ? latestBotMessage?.suggestions : undefined;
+
+  return (
+    <div className="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-40 flex flex-col items-end gap-2.5">
       {/* Chat Window Panel */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: 50, scale: 0.9 }}
+            initial={{ opacity: 0, y: 28, scale: 0.94 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 50, scale: 0.9 }}
-            transition={{ duration: 0.3 }}
-            className="absolute bottom-16 right-0 w-[330px] sm:w-[380px] h-[500px] rounded-2xl glass flex flex-col justify-between overflow-hidden shadow-2xl border border-white/10 z-50 bg-[#030712]/95"
+            exit={{ opacity: 0, y: 20, scale: 0.94 }}
+            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+            role="dialog"
+            aria-label="Tech Baba — Sudip's Portfolio Assistant"
+            className="w-[calc(100vw-2.5rem)] sm:w-[400px] h-[540px] max-h-[calc(100svh-7rem)] rounded-3xl flex flex-col justify-between overflow-hidden shadow-[0_24px_70px_-16px_rgba(0,0,0,0.85)] border border-amber-400/20 bg-[#080c16]/95 backdrop-blur-xl"
           >
             {/* Header */}
-            <div className="px-5 py-4 border-b border-white/5 flex items-center justify-between bg-white/5">
-              <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-lg bg-gradient-to-tr from-cyan-400 to-indigo-500 p-0.5 flex items-center justify-center text-black">
-                  <Sparkles className="h-4 w-4" />
+            <div className="px-4 py-3.5 border-b border-white/10 flex items-center justify-between bg-gradient-to-r from-amber-500/10 via-[#0d1324] to-cyan-500/10">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="relative">
+                  <BabaAvatar size={40} />
+                  <span
+                    className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-emerald-400 ring-2 ring-[#080c16]"
+                    title="Online"
+                  />
                 </div>
-                <div>
-                  <h4 className="text-sm font-bold text-white leading-none">Sudip&apos;s Assistant</h4>
-                  <span className="text-[10px] text-cyan-400 font-medium">Virtual Representative</span>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <h4 className="text-sm font-bold text-white leading-tight truncate">
+                      Tech Baba
+                    </h4>
+                    <span className="rounded-full bg-amber-400/15 border border-amber-400/35 px-1.5 py-0.5 text-[9px] font-mono font-semibold uppercase tracking-wider text-amber-300">
+                      AI Guide
+                    </span>
+                  </div>
+                  <span className="text-[11px] text-cyan-300/90 font-medium block truncate">
+                    Sudip Seth&apos;s Portfolio Assistant
+                  </span>
                 </div>
               </div>
-              <button
-                onClick={() => setIsOpen(false)}
-                className="text-slate-400 hover:text-white transition-colors"
-              >
-                <X className="h-4 w-4" />
-              </button>
+              <div className="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  title="Reset conversation"
+                  aria-label="Reset conversation"
+                  className="p-2 rounded-full text-slate-400 hover:text-amber-300 hover:bg-white/10 transition-colors cursor-pointer"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsOpen(false)}
+                  title="Close assistant"
+                  aria-label="Close assistant"
+                  className="p-2 rounded-full text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
             </div>
 
             {/* Chat Body Logs */}
-            <div ref={scrollRef} className="flex-1 p-5 overflow-y-auto space-y-4 text-sm">
-              {messages.map((msg, idx) => (
+            <div
+              ref={scrollRef}
+              data-lenis-prevent
+              onWheel={(e) => e.stopPropagation()}
+              className="flex-1 p-4 overflow-y-auto space-y-4 text-sm scroll-smooth"
+            >
+              {messages.map((msg) => (
                 <div
-                  key={idx}
-                  className={`flex gap-3 max-w-[85%] ${
-                    msg.sender === 'user' ? 'ml-auto flex-row-reverse' : ''
+                  key={msg.id}
+                  className={`flex flex-col gap-1.5 ${
+                    msg.sender === 'user' ? 'items-end' : 'items-start'
                   }`}
                 >
-                  {/* Icon Avatar */}
                   <div
-                    className={`h-7 w-7 rounded-full shrink-0 flex items-center justify-center text-xs font-bold ${
-                      msg.sender === 'user'
-                        ? 'bg-indigo-500 text-white'
-                        : 'bg-cyan-500/10 text-cyan-400 border border-cyan-400/20'
+                    className={`flex gap-2.5 max-w-[92%] ${
+                      msg.sender === 'user' ? 'flex-row-reverse' : ''
                     }`}
                   >
-                    {msg.sender === 'user' ? <User className="h-3.5 w-3.5" /> : <Bot className="h-3.5 w-3.5" />}
+                    {msg.sender === 'user' ? (
+                      <div className="h-7 w-7 rounded-full shrink-0 flex items-center justify-center bg-indigo-500/90 text-white ring-1 ring-white/15">
+                        <User className="h-3.5 w-3.5" />
+                      </div>
+                    ) : (
+                      <BabaAvatar size={30} />
+                    )}
+
+                    <div
+                      className={`px-3.5 py-2.5 rounded-2xl leading-relaxed text-[12px] ${
+                        msg.sender === 'user'
+                          ? 'bg-gradient-to-br from-indigo-600 to-cyan-600 text-white rounded-tr-sm shadow-md'
+                          : 'bg-white/[0.06] border border-white/10 text-slate-200 rounded-tl-sm'
+                      }`}
+                    >
+                      {msg.text.split('\n').map((line, lIdx) => {
+                        if (!line.trim()) {
+                          return <div key={lIdx} className="h-1.5" />;
+                        }
+                        const isBullet = line.startsWith('- ');
+                        const content = isBullet ? line.slice(2) : line;
+                        return (
+                          <p
+                            key={lIdx}
+                            className={`mb-1 last:mb-0 ${isBullet ? 'flex gap-1.5 items-start' : ''}`}
+                          >
+                            {isBullet && (
+                              <span className="text-amber-400 font-bold shrink-0 leading-[1.4]">
+                                •
+                              </span>
+                            )}
+                            <span>{renderInlineMarkdown(content)}</span>
+                          </p>
+                        );
+                      })}
+                    </div>
                   </div>
 
-                  {/* Bubble */}
-                  <div
-                    className={`p-3 rounded-2xl leading-relaxed text-xs ${
-                      msg.sender === 'user'
-                        ? 'bg-indigo-600 text-white rounded-tr-none'
-                        : 'bg-white/5 border border-white/5 text-slate-200 rounded-tl-none'
-                    }`}
-                  >
-                    {msg.text.split('\n').map((line, lIdx) => {
-                      // Basic Markdown parsing for bold text
-                      const boldRegex = /\*\*(.*?)\*\*/g;
-                      let parsedLine = line;
-                      const matches = line.matchAll(boldRegex);
-                      
-                      // Render text links
-                      if (line.includes('mailto:') || line.includes('http')) {
-                        const linkRegex = /\[(.*?)\]\((.*?)\)/g;
-                        const linkMatch = linkRegex.exec(line);
-                        if (linkMatch) {
-                          return (
-                            <p key={lIdx} className="mb-1.5">
-                              {line.split(linkMatch[0])[0]}
-                              <a href={linkMatch[2]} target="_blank" rel="noopener noreferrer" className="text-cyan-400 underline font-semibold hover:text-cyan-300">
-                                {linkMatch[1]}
-                              </a>
-                              {line.split(linkMatch[0])[1]}
-                            </p>
-                          );
-                        }
-                      }
-                      
-                      return (
-                        <p key={lIdx} className="mb-1.5 last:mb-0">
-                          {line.startsWith('- ') ? '• ' : ''}
-                          {line.replace('- ', '').split('**').map((part, pIdx) => 
-                            pIdx % 2 === 1 ? <strong key={pIdx} className="text-cyan-300">{part}</strong> : part
-                          )}
-                        </p>
-                      );
-                    })}
-                  </div>
+                  {/* Action Buttons for bot responses */}
+                  {msg.sender === 'bot' && msg.actions && msg.actions.length > 0 && (
+                    <div className="pl-10 flex flex-wrap gap-1.5">
+                      {msg.actions.map((act) => (
+                        <button
+                          key={`${msg.id}-${act.label}`}
+                          type="button"
+                          onClick={() => runAction(act)}
+                          className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10.5px] font-semibold bg-amber-400/12 border border-amber-400/35 text-amber-200 hover:bg-amber-400/22 hover:border-amber-300/60 transition-colors cursor-pointer"
+                        >
+                          {act.type === 'section' && <Compass className="h-3 w-3" />}
+                          {act.type === 'download' && <Download className="h-3 w-3" />}
+                          <span>{act.label}</span>
+                          {act.type === 'link' && <ArrowUpRight className="h-3 w-3" />}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               ))}
 
               {isTyping && (
-                <div className="flex gap-3 max-w-[85%]">
-                  <div className="h-7 w-7 rounded-full shrink-0 flex items-center justify-center bg-cyan-500/10 text-cyan-400 border border-cyan-400/20">
-                    <Bot className="h-3.5 w-3.5" />
-                  </div>
-                  <div className="p-3 rounded-2xl bg-white/5 border border-white/5 text-slate-400 text-xs rounded-tl-none flex gap-1 items-center">
-                    <span className="w-1.5 h-1.5 bg-cyan-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                    <span className="w-1.5 h-1.5 bg-cyan-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                    <span className="w-1.5 h-1.5 bg-cyan-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                <div className="flex gap-2.5 max-w-[85%] items-center">
+                  <BabaAvatar size={30} />
+                  <div className="px-3.5 py-2.5 rounded-2xl bg-white/[0.06] border border-white/10 rounded-tl-sm flex gap-1.5 items-center">
+                    <span className="text-[11px] text-amber-200/80 font-mono mr-1">
+                      Consulting wisdom
+                    </span>
+                    <span
+                      className="w-1.5 h-1.5 bg-amber-400 rounded-full animate-bounce"
+                      style={{ animationDelay: '0ms' }}
+                    />
+                    <span
+                      className="w-1.5 h-1.5 bg-cyan-400 rounded-full animate-bounce"
+                      style={{ animationDelay: '150ms' }}
+                    />
+                    <span
+                      className="w-1.5 h-1.5 bg-amber-400 rounded-full animate-bounce"
+                      style={{ animationDelay: '300ms' }}
+                    />
                   </div>
                 </div>
               )}
             </div>
 
-            {/* Presets Grid */}
-            {messages.length === 1 && (
-              <div className="px-5 pb-3 grid grid-cols-2 gap-2">
-                {presetQuestions.map((q) => (
+            {/* Dynamic Suggestion Chips */}
+            {activeSuggestions && activeSuggestions.length > 0 && (
+              <div className="px-3.5 pt-2.5 pb-2 border-t border-white/5 flex flex-wrap gap-1.5 bg-white/[0.02]">
+                {activeSuggestions.map((q) => (
                   <button
-                    key={q.text}
-                    onClick={() => handleSend(q.text)}
-                    className="text-left p-2 rounded-lg border border-white/5 bg-white/5 text-[10px] text-slate-300 hover:border-cyan-400/30 hover:text-white transition-colors"
+                    key={q}
+                    type="button"
+                    onClick={() => handleSend(q)}
+                    className="text-left px-2.5 py-1 rounded-full border border-white/10 bg-white/[0.05] text-[10.5px] font-medium text-slate-300 hover:border-cyan-400/50 hover:text-white hover:bg-cyan-500/10 transition-colors cursor-pointer"
                   >
-                    {q.text}
+                    {q}
                   </button>
                 ))}
               </div>
@@ -211,18 +392,20 @@ export default function ChatWidget() {
                 e.preventDefault();
                 handleSend(input);
               }}
-              className="p-4 border-t border-white/5 flex gap-2 items-center bg-white/5"
+              className="p-3 border-t border-white/10 flex gap-2 items-center bg-[#060911]"
             >
               <input
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask me a question..."
-                className="flex-1 glass border border-white/10 rounded-xl px-4 py-2 text-xs text-white focus:outline-none focus:border-cyan-400 transition-colors bg-[#030712]/50"
+                placeholder="Ask Tech Baba about Sudip..."
+                className="flex-1 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400/70 transition-colors bg-white/[0.05]"
               />
               <button
                 type="submit"
-                className="p-2 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-500 text-black hover:scale-105 transition-all"
+                disabled={!input.trim() || isTyping}
+                aria-label="Send message"
+                className="h-9 w-9 shrink-0 rounded-xl bg-gradient-to-br from-amber-400 to-cyan-400 text-[#050811] flex items-center justify-center hover:scale-105 active:scale-95 disabled:opacity-40 disabled:hover:scale-100 transition-all cursor-pointer"
               >
                 <Send className="h-4 w-4" />
               </button>
@@ -230,6 +413,59 @@ export default function ChatWidget() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Launcher Row */}
+      <div className="flex items-center gap-2.5">
+        <AnimatePresence>
+          {!isOpen && showHint && (
+            <motion.button
+              type="button"
+              initial={{ opacity: 0, x: 10 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 8 }}
+              onClick={toggleOpen}
+              className="hidden sm:inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[11.5px] font-semibold text-amber-100 bg-[#0b101d]/92 border border-amber-400/35 shadow-lg backdrop-blur-md hover:border-cyan-400/60 transition-colors cursor-pointer"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span>Ask Tech Baba</span>
+            </motion.button>
+          )}
+        </AnimatePresence>
+
+        {/* Floating Tech Baba Avatar Button */}
+        <motion.button
+          type="button"
+          onClick={toggleOpen}
+          whileHover={{ scale: 1.07 }}
+          whileTap={{ scale: 0.94 }}
+          aria-label={isOpen ? 'Close Tech Baba assistant' : 'Open Tech Baba assistant'}
+          title={isOpen ? 'Close Tech Baba' : 'Ask Tech Baba'}
+          className="relative flex items-center justify-center h-15 w-15 sm:h-16 sm:w-16 rounded-full cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+        >
+          {/* Ambient dual-tone sacred glow halo */}
+          <span className="pointer-events-none absolute -inset-1 rounded-full bg-gradient-to-tr from-amber-400 via-orange-400 to-cyan-400 opacity-75 blur-[6px] animate-pulse" />
+          {/* Crisp ring border */}
+          <span className="relative h-full w-full rounded-full p-[2.5px] bg-gradient-to-tr from-amber-400 via-yellow-200 to-cyan-400 shadow-[0_10px_28px_rgba(0,0,0,0.65)]">
+            <span className="relative flex h-full w-full items-center justify-center rounded-full overflow-hidden bg-[#0b0f19]">
+              {isOpen ? (
+                <X className="h-6 w-6 text-amber-200" />
+              ) : (
+                <Image
+                  src={BABA_LOGO}
+                  alt="Tech Baba Assistant"
+                  fill
+                  preload
+                  sizes="64px"
+                  className="object-cover object-top"
+                />
+              )}
+            </span>
+          </span>
+          {!isOpen && (
+            <span className="absolute bottom-0.5 right-0.5 h-3.5 w-3.5 rounded-full bg-emerald-400 ring-2 ring-[#030712]" />
+          )}
+        </motion.button>
+      </div>
     </div>
   );
 }
