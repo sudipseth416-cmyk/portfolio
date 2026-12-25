@@ -140,6 +140,7 @@ export const PORTFOLIO_SECTIONS: OrbitSection[] = [
     hot: "#0b1e5b",
     kind: "burst",
     side: false,
+    pinned: true,
     image: "/achievements-banner.jpg",
     focus: "62% 50%",
     content: <Achievements embedded />,
@@ -356,6 +357,8 @@ const CSS =
   ".kc-detail:has([data-frameless='true']) .kc-scroll{display:flex;flex-direction:column}" +
   ".kc-detail:has([data-frameless='true']) .kc-scroll-inner{flex:1;display:flex;flex-direction:column;justify-content:center;padding-right:0}" +
   ".kc-detail:has([data-frameless='true']) .kc-scroll-prog{opacity:0;pointer-events:none}" +
+  ".kc-root:has([data-dark-room='true']) .kc-aura{opacity:.08!important}" +
+  ".kc-detail:has([data-dark-room='true']){background:#020306!important;border-color:rgba(255,255,255,.06)!important;box-shadow:0 36px 96px -24px rgba(0,0,0,.98)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}" +
   ".kc-light .kc-detail{box-shadow:0 28px 64px -28px rgba(13,13,16,.24),inset 0 1px 0 rgba(255,255,255,.9)}" +
   ".kc-d-on{pointer-events:auto;visibility:visible;opacity:1;transform:translate3d(0,0,0) scale(1);transition:opacity .38s cubic-bezier(.22,1,.36,1) .14s,transform .44s cubic-bezier(.22,1,.36,1) .14s,visibility 0s linear 0s}" +
   ".kc-dhead{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex:none;padding-bottom:10px}" +
@@ -512,7 +515,7 @@ export default function LightwellCaseOrbit({
   height = "100svh",
   defaultTheme = "dark",
   name = "Sudip Seth",
-  subtitle = "Frontend Developer & AI Enthusiast",
+  subtitle = "Full-Stack Developer & AI Enthusiast",
   email = "sudipseth416@gmail.com",
   sections = PORTFOLIO_SECTIONS,
   className = "",

@@ -7,7 +7,7 @@ import { GithubIcon, LinkedinIcon, InstagramIcon } from './icons';
 import Image from 'next/image';
 
 const roles = [
-  'Frontend Developer 🚀',
+  'Full-Stack Developer 🚀',
   'ML Explorer 🧠',
   'AI Enthusiast 🤖',
 ];

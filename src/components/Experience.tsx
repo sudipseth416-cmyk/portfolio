@@ -56,6 +56,7 @@ interface TimelineEntry {
   summary: string;
   points: string[];
   icon: React.ComponentType<{ className?: string }>;
+  logo?: { src: string; alt: string; fit?: 'contain' | 'cover'; bg?: string };
   accent: string;
   gradient: string;
   current?: boolean;
@@ -87,6 +88,12 @@ const timeline: TimelineEntry[] = [
       { label: '2nd Year · CSE', icon: GraduationCap },
     ],
     icon: GraduationCap,
+    logo: {
+      src: '/tmsl-logo.png',
+      alt: 'Techno Main Salt Lake logo',
+      fit: 'contain',
+      bg: '#ffffff',
+    },
     accent: '#6366f1',
     gradient: 'linear-gradient(155deg, #27255c 0%, #111329 58%, #0a0b16 100%)',
     current: true,
@@ -115,6 +122,12 @@ const timeline: TimelineEntry[] = [
       href: 'https://ornen-com.vercel.app/',
     },
     icon: Rocket,
+    logo: {
+      src: '/ornen-logo.webp',
+      alt: 'Ornen Creature WebDev logo',
+      fit: 'contain',
+      bg: '#f8fbff',
+    },
     accent: '#f59e0b',
     gradient: 'linear-gradient(155deg, #4f2f0b 0%, #1e140b 58%, #0f0b08 100%)',
     current: true,
@@ -141,8 +154,8 @@ const timeline: TimelineEntry[] = [
     ],
     proofLayout: 'grid',
     previewImages: [
-      { src: '/gsoc.jpg', alt: 'GSSoC 2026', fit: 'contain', bg: '#ffffff' },
       { src: '/ssoc.jpg', alt: 'SSoC Season 5', fit: 'cover', bg: '#140f1c' },
+      { src: '/gssoc-logo.png', alt: 'GirlScript Summer of Code', fit: 'contain', bg: '#0b1a16' },
       { src: '/nsoc.jpg', alt: 'NSoC Tech Contributor', fit: 'contain', bg: '#ffffff' },
     ],
     proofs: [
@@ -169,6 +182,12 @@ const timeline: TimelineEntry[] = [
       },
     ],
     icon: GitPullRequest,
+    logo: {
+      src: '/gssoc-logo.png',
+      alt: 'GirlScript Summer of Code logo',
+      fit: 'contain',
+      bg: '#0b1a16',
+    },
     accent: '#10b981',
     gradient: 'linear-gradient(155deg, #0b3b2e 0%, #0a1f1a 58%, #07120f 100%)',
     current: true,
@@ -193,14 +212,6 @@ const timeline: TimelineEntry[] = [
       { label: 'Official Selection', icon: Sparkles },
     ],
     proofLayout: 'row',
-    previewImages: [
-      {
-        src: '/gemni%20student%20ambasadar.jpeg',
-        alt: 'Gemini Student Ambassador Proof',
-        fit: 'cover',
-        bg: '#0b0b0f',
-      },
-    ],
     proofs: [
       {
         label: 'GSA 2026 Selection Email',
@@ -212,6 +223,12 @@ const timeline: TimelineEntry[] = [
       },
     ],
     icon: Sparkles,
+    logo: {
+      src: '/gemini-logo.jpg',
+      alt: 'Google Gemini logo',
+      fit: 'cover',
+      bg: '#04060b',
+    },
     accent: '#3b82f6',
     gradient: 'linear-gradient(155deg, #16305f 0%, #0c1830 58%, #080d18 100%)',
     current: true,
@@ -236,14 +253,6 @@ const timeline: TimelineEntry[] = [
       { label: 'Remote Internship', icon: Building2 },
     ],
     proofLayout: 'row',
-    previewImages: [
-      {
-        src: '/IITB%20CA.jpg',
-        alt: 'E-Cell IIT Bombay Offer Letter',
-        fit: 'cover',
-        bg: '#ffffff',
-      },
-    ],
     proofs: [
       {
         label: 'E-Cell IIT Bombay Offer Letter',
@@ -254,6 +263,12 @@ const timeline: TimelineEntry[] = [
       },
     ],
     icon: Building2,
+    logo: {
+      src: '/iitb-logo.jpg',
+      alt: 'IIT Bombay crest logo',
+      fit: 'contain',
+      bg: '#ffffff',
+    },
     accent: '#ef4444',
     gradient: 'linear-gradient(155deg, #52181d 0%, #240e12 58%, #12080a 100%)',
     current: true,
@@ -280,6 +295,12 @@ const timeline: TimelineEntry[] = [
       { label: '3× Bengal Champion', icon: Trophy },
     ],
     icon: Medal,
+    logo: {
+      src: '/yoga-logo.jpg',
+      alt: 'Yoga silhouette at sunset',
+      fit: 'cover',
+      bg: '#1c0f08',
+    },
     accent: '#14b8a6',
     gradient: 'linear-gradient(155deg, #0c3d3f 0%, #092024 58%, #071114 100%)',
   },
@@ -394,6 +415,25 @@ function ExperienceCardFace({ entry, isActive }: { entry: TimelineEntry; isActiv
             >
               <BadgeCheck className="h-4 w-4" />
             </span>
+          </div>
+        ) : entry.logo ? (
+          <div
+            className="relative flex items-center justify-center overflow-hidden rounded-[30px] border shadow-2xl w-[142px] h-[142px] sm:w-[172px] sm:h-[172px] lg:w-[206px] lg:h-[206px]"
+            style={{
+              background: entry.logo.bg ?? '#ffffff',
+              borderColor: `${entry.accent}90`,
+              boxShadow: `0 22px 50px -14px ${entry.accent}`,
+            }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={entry.logo.src}
+              alt={entry.logo.alt}
+              draggable={false}
+              className={`w-full h-full pointer-events-none ${
+                entry.logo.fit === 'cover' ? 'object-cover' : 'object-contain p-3 sm:p-3.5'
+              }`}
+            />
           </div>
         ) : (
           <div
@@ -661,21 +701,44 @@ export default function Experience({ embedded = false }: { embedded?: boolean })
 
                 {/* Hero Identity */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
-                  {SelectedIcon && (
+                  {selectedEntry.logo ? (
                     <motion.div
-                      initial={{ scale: 0.84, rotate: -6 }}
+                      initial={{ scale: 0.84, rotate: -4 }}
                       animate={{ scale: 1, rotate: 0 }}
                       transition={{ duration: 0.45, ease: EDITORIAL_EASE }}
-                      className="h-18 w-18 sm:h-22 sm:w-22 rounded-3xl shrink-0 flex items-center justify-center border"
+                      className="h-20 w-20 sm:h-24 sm:w-24 rounded-3xl shrink-0 overflow-hidden border flex items-center justify-center"
                       style={{
-                        background: `radial-gradient(circle at 30% 25%, ${selectedEntry.accent}42 0%, var(--pf-panel-bg) 82%)`,
+                        background: selectedEntry.logo.bg ?? '#ffffff',
                         borderColor: `${selectedEntry.accent}88`,
-                        color: selectedEntry.accent,
                         boxShadow: `0 0 36px -10px ${selectedEntry.accent}`,
                       }}
                     >
-                      <SelectedIcon className="h-9 w-9 sm:h-10 sm:w-10" />
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={selectedEntry.logo.src}
+                        alt={selectedEntry.logo.alt}
+                        className={`w-full h-full ${
+                          selectedEntry.logo.fit === 'cover' ? 'object-cover' : 'object-contain p-2'
+                        }`}
+                      />
                     </motion.div>
+                  ) : (
+                    SelectedIcon && (
+                      <motion.div
+                        initial={{ scale: 0.84, rotate: -6 }}
+                        animate={{ scale: 1, rotate: 0 }}
+                        transition={{ duration: 0.45, ease: EDITORIAL_EASE }}
+                        className="h-18 w-18 sm:h-22 sm:w-22 rounded-3xl shrink-0 flex items-center justify-center border"
+                        style={{
+                          background: `radial-gradient(circle at 30% 25%, ${selectedEntry.accent}42 0%, var(--pf-panel-bg) 82%)`,
+                          borderColor: `${selectedEntry.accent}88`,
+                          color: selectedEntry.accent,
+                          boxShadow: `0 0 36px -10px ${selectedEntry.accent}`,
+                        }}
+                      >
+                        <SelectedIcon className="h-9 w-9 sm:h-10 sm:w-10" />
+                      </motion.div>
+                    )
                   )}
 
                   <div className="min-w-0">

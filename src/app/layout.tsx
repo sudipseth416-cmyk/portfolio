@@ -34,12 +34,12 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Sudip Seth | Frontend Developer & AI Enthusiast Portfolio",
+  title: "Sudip Seth | Full-Stack Developer & AI Enthusiast Portfolio",
   description: "Explore the futuristic developer portfolio of Sudip Seth. Showcasing projects in Data Science, Machine Learning, and Python logic structures with interactive experiences.",
   keywords: ["Sudip Seth", "Portfolio", "Data Science", "Machine Learning", "Python Developer", "AI Enthusiast"],
   authors: [{ name: "Sudip Seth" }],
   openGraph: {
-    title: "Sudip Seth | Frontend Developer Portfolio",
+    title: "Sudip Seth | Full-Stack Developer Portfolio",
     description: "Explore the futuristic developer portfolio of Sudip Seth. Showcasing projects in Data Science, Machine Learning, and Python.",
     type: "website",
     locale: "en_US",
