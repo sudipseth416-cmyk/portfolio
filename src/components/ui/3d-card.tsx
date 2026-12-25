@@ -116,7 +116,7 @@ export const InteractiveTravelCard = React.forwardRef<
             transformStyle: "preserve-3d",
             background: imageBg,
           }}
-          className="absolute inset-3 sm:inset-4 grid h-[calc(100%-1.5rem)] sm:h-[calc(100%-2rem)] w-[calc(100%-1.5rem)] sm:w-[calc(100%-2rem)] rounded-[1.25rem] overflow-hidden shadow-xl ring-1 ring-inset ring-white/15"
+          className="absolute inset-2.5 sm:inset-4 grid rounded-[1.25rem] overflow-hidden shadow-xl ring-1 ring-inset ring-white/15"
         >
           {/* Background Image */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -148,14 +148,14 @@ export const InteractiveTravelCard = React.forwardRef<
           )}
 
           {/* Card Content (Header & Footer) */}
-          <div className="relative z-10 flex flex-col justify-between p-5 sm:p-7 text-white">
+          <div className="relative z-10 flex h-full min-h-0 flex-col justify-between p-4 sm:p-7 text-white">
             {/* Header section with text and link */}
-            <div className="flex items-start justify-between gap-4">
+            <div className="flex items-start justify-between gap-3 sm:gap-4">
               <div className="min-w-0">
                 {eyebrow && (
                   <motion.div
                     style={{ transform: "translateZ(30px)" }}
-                    className="inline-flex items-center gap-2 font-mono text-[10.5px] sm:text-[11px] uppercase tracking-[0.2em] font-semibold mb-2 text-white/80"
+                    className="inline-flex items-center gap-1.5 sm:gap-2 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.2em] font-semibold mb-1.5 sm:mb-2 text-white/80 max-w-full"
                   >
                     <span
                       className="h-2 w-2 rounded-full shrink-0"
@@ -169,7 +169,7 @@ export const InteractiveTravelCard = React.forwardRef<
                     transform: "translateZ(46px)",
                     textShadow: "0 4px 20px rgba(0,0,0,0.55)",
                   }}
-                  className="font-display text-[24px] sm:text-[32px] lg:text-[36px] font-extrabold tracking-[-0.03em] leading-[1.08] text-white"
+                  className="font-display text-[20px] sm:text-[32px] lg:text-[36px] font-extrabold tracking-[-0.03em] leading-[1.08] text-white"
                 >
                   {title}
                 </motion.h2>
@@ -179,7 +179,7 @@ export const InteractiveTravelCard = React.forwardRef<
                     color: accent ? `color-mix(in srgb, ${accent} 32%, #ffffff)` : "rgba(255,255,255,0.88)",
                     textShadow: "0 2px 12px rgba(0,0,0,0.55)",
                   }}
-                  className="text-[13.5px] sm:text-[15.5px] font-semibold mt-1.5"
+                  className="text-[12.5px] sm:text-[15.5px] font-semibold mt-1 sm:mt-1.5 leading-snug"
                 >
                   {subtitle}
                 </motion.p>
@@ -228,11 +228,11 @@ export const InteractiveTravelCard = React.forwardRef<
             </div>
 
             {/* Footer Description & Action Button */}
-            <div className="space-y-4">
+            <div className="space-y-2.5 sm:space-y-4">
               {badge && (
                 <div className="sm:hidden">
                   <span
-                    className="inline-flex items-center rounded-full border px-3 py-1 text-[10.5px] font-mono font-semibold uppercase tracking-wider text-white backdrop-blur-md"
+                    className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-white backdrop-blur-md"
                     style={{
                       background: accent ? `${accent}30` : "rgba(255,255,255,0.16)",
                       borderColor: accent ? `${accent}88` : "rgba(255,255,255,0.3)",
@@ -246,7 +246,7 @@ export const InteractiveTravelCard = React.forwardRef<
               {description && (
                 <motion.p
                   style={{ transform: "translateZ(26px)" }}
-                  className="text-[13.5px] sm:text-[15.5px] leading-[1.6] text-white/85 max-w-[54ch] line-clamp-3"
+                  className="text-[12.5px] sm:text-[15.5px] leading-[1.45] sm:leading-[1.6] text-white/85 max-w-[54ch] line-clamp-2 sm:line-clamp-3"
                 >
                   {description}
                 </motion.p>
@@ -259,7 +259,7 @@ export const InteractiveTravelCard = React.forwardRef<
                 whileTap={{ scale: 0.975 }}
                 style={{ transform: "translateZ(38px)" }}
                 className={cn(
-                  "w-full rounded-xl py-3 sm:py-3.5 text-center text-[13.5px] sm:text-[14.5px] font-semibold text-white transition-colors cursor-pointer",
+                  "w-full rounded-xl py-2.5 sm:py-3.5 text-center text-[13px] sm:text-[14.5px] font-semibold text-white transition-colors cursor-pointer",
                   "bg-white/14 backdrop-blur-md ring-1 ring-inset ring-white/28 hover:bg-white/24"
                 )}
               >

@@ -354,9 +354,10 @@ const CSS =
   ".kc-tick:before{content:'';position:absolute;left:-5px;right:-5px;top:-10px;bottom:-4px}" +
   ".kc-detail{position:absolute;z-index:25;display:flex;flex-direction:column;overflow:hidden;pointer-events:none;visibility:hidden;opacity:0;transform:translate3d(0,18px,0) scale(.985);transition:opacity .22s cubic-bezier(.22,1,.36,1),transform .28s cubic-bezier(.22,1,.36,1),visibility 0s linear .24s,background-color .34s ease,border-color .34s ease,box-shadow .34s ease;user-select:text;-webkit-user-select:text;will-change:transform,opacity;background:var(--pf-panel-bg);border:1px solid var(--pf-border-strong);border-radius:24px;backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);box-shadow:0 32px 80px -28px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.08);padding:clamp(18px,2.2vw,28px) clamp(18px,2.4vw,30px) 0}" +
   ".kc-detail:has([data-frameless='true']){background:transparent!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}" +
-  ".kc-detail:has([data-frameless='true']) .kc-scroll{display:flex;flex-direction:column}" +
-  ".kc-detail:has([data-frameless='true']) .kc-scroll-inner{flex:1;display:flex;flex-direction:column;justify-content:center;padding-right:0}" +
-  ".kc-detail:has([data-frameless='true']) .kc-scroll-prog{opacity:0;pointer-events:none}" +
+  ".kc-detail:has([data-frameless='true']) .kc-scroll{display:flex;flex-direction:column;overflow:hidden;padding:0}" +
+  ".kc-detail:has([data-frameless='true']) .kc-scroll-inner{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;height:100%;padding-right:0}" +
+  ".kc-detail:has([data-frameless='true']) .kc-pin-motion{flex:1;min-height:0;display:flex;flex-direction:column;height:100%}" +
+  ".kc-detail:has([data-frameless='true']) .kc-scroll-prog{opacity:0;pointer-events:none;margin-bottom:4px}" +
   ".kc-root:has([data-dark-room='true']) .kc-aura{opacity:.08!important}" +
   ".kc-detail:has([data-dark-room='true']){background:#020306!important;border-color:rgba(255,255,255,.06)!important;box-shadow:0 36px 96px -24px rgba(0,0,0,.98)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}" +
   ".kc-light .kc-detail{box-shadow:0 28px 64px -28px rgba(13,13,16,.24),inset 0 1px 0 rgba(255,255,255,.9)}" +
@@ -371,7 +372,7 @@ const CSS =
   ".kc-density-btn:hover{border-color:var(--sec-accent);color:var(--pf-text)}" +
   ".kc-density-btn.is-compact{background:var(--sec-soft);border-color:var(--sec-border);color:var(--sec-accent)}" +
   ".kc-dclose{display:inline-flex}" +
-  "@media (max-width:780px){.kc-detail{border-radius:20px;padding:14px 14px 0}.kc-dclose{display:none}.kc-density-btn span{display:none}.kc-density-btn{padding:0 8px}}" +
+  "@media (max-width:780px){.kc-detail{border-radius:20px;padding:12px 12px 0}.kc-dhead{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'kicker arrows' 'title title';align-items:center;column-gap:8px;row-gap:6px;padding-bottom:8px}.kc-dhead>div:first-child{display:contents}.kc-dkicker{grid-area:kicker;margin-bottom:0;font-size:10px;letter-spacing:.14em;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.kc-arrows{grid-area:arrows;gap:4px}.kc-arrows .kc-pill.kc-round{width:28px;height:28px}.kc-arrows .kc-pill.kc-round svg{width:13px;height:13px}.kc-arrows .kc-tool-sep{height:14px;margin:0 1px}.kc-h2{grid-area:title;font-size:clamp(19px,5.8vw,28px);line-height:1;gap:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kc-dclose{display:none}.kc-density-btn{height:28px;padding:0 7px}.kc-density-btn span{display:none}.kc-deck-scroll{scrollbar-width:none}.kc-deck-scroll::-webkit-scrollbar{display:none}}" +
   ".kc-aura{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden;opacity:0;transition:opacity .7s cubic-bezier(.22,1,.36,1)}" +
   ".kc-open-on .kc-aura{opacity:1}" +
   ".kc-aura-grid{position:absolute;inset:0;background-image:linear-gradient(to right,rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,.04) 1px,transparent 1px);background-size:64px 64px;-webkit-mask-image:radial-gradient(ellipse 80% 75% at 50% 48%,#000 10%,transparent 92%);mask-image:radial-gradient(ellipse 80% 75% at 50% 48%,#000 10%,transparent 92%);opacity:.65}" +
@@ -409,7 +410,7 @@ const CSS =
   ".kc-rail-label{position:relative;z-index:1;overflow:hidden;text-overflow:ellipsis}" +
   ".kc-rail-idx{position:relative;z-index:1;margin-left:auto;font-family:var(--font-jetbrains),ui-monospace,monospace;font-size:9.5px;color:var(--pf-muted);font-variant-numeric:tabular-nums}" +
   ".kc-rail-mobile{display:none}" +
-  "@media (max-width:780px){.kc-rail{display:none}.kc-rail-mobile{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px;scrollbar-width:none;flex:none}.kc-rail-mobile::-webkit-scrollbar{display:none}.kc-rail-mpill{position:relative;flex:none;height:32px;padding:0 12px;border-radius:99em;border:1px solid var(--pf-border);background:var(--pf-surface);color:var(--pf-text-secondary);font:inherit;font-size:11.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}.kc-rail-mpill.is-active{color:var(--pf-text);border-color:var(--sec-border);background:var(--sec-soft)}}" +
+  "@media (max-width:780px){.kc-rail{display:none}.kc-rail-mobile{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;scrollbar-width:none;flex:none}.kc-rail-mobile::-webkit-scrollbar{display:none}.kc-rail-mpill{position:relative;flex:none;height:30px;padding:0 11px;border-radius:99em;border:1px solid var(--pf-border);background:var(--pf-surface);color:var(--pf-text-secondary);font:inherit;font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}.kc-rail-mpill.is-active{color:var(--pf-text);border-color:var(--sec-border);background:var(--sec-soft)}}" +
   ".kc-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scroll-behavior:smooth;padding:8px 14px calc(56px + env(safe-area-inset-bottom,0px)) 0;user-select:text;-webkit-user-select:text;will-change:scroll-position}" +
   "@media (min-width:781px){.kc-scroll-pinned{overflow:hidden;display:flex;flex-direction:column;padding:4px 0 18px 0}.kc-scroll-pinned .kc-scroll-inner,.kc-scroll-pinned .kc-pin-motion{flex:1;min-height:0;display:flex;flex-direction:column;height:100%;padding-right:0}}" +
   ".kc-deck-scroll::-webkit-scrollbar{width:6px}" +
@@ -655,7 +656,7 @@ export default function LightwellCaseOrbit({
     const onMq = () => { s.reduced = mq.matches }
     mq.addEventListener("change", onMq)
 
-    const lay = { cw: 560, ch: 360, gut: 40, narrow: false, sc: 0.5, reach: 300, cx: 0, cy: 0, top: 80, leftX: 40, openTop: 80 }
+    const lay = { cw: 560, ch: 360, openCh: 360, openScale: 1, gut: 40, narrow: false, sc: 0.5, reach: 300, cx: 0, cy: 0, top: 80, leftX: 40, openTop: 80 }
     const measure = (w: number, h: number) => {
       s.w = w; s.h = h
       // stacked phone layout for portrait / narrow screens; centered balanced studio split for desktop & ultrawide
@@ -684,9 +685,11 @@ export default function LightwellCaseOrbit({
         ch = Math.max(176, room - 210)
         cw = ch / 0.64
       }
+      const openCh = narrow ? clamp(h * 0.13, 92, 118) : ch
+      const openScale = narrow ? openCh / ch : 1
       const openTop = narrow ? top : top + Math.max(0, Math.round((room - (ch + 18 + 180)) * 0.28))
 
-      Object.assign(lay, { cw, ch, gut, narrow, top, leftX, openTop })
+      Object.assign(lay, { cw, ch, openCh, openScale, gut, narrow, top, leftX, openTop })
       const ex = narrow ? 0 : Math.max(0, sv / Math.min(w / 1440, h / 820) - 1)
       const activeW = narrow ? Math.min(w * 0.52, cw * 0.85) : Math.min(w * 0.27, h * 0.45) / (1 + ex)
       lay.sc = activeW / cw
@@ -704,7 +707,7 @@ export default function LightwellCaseOrbit({
         if (narrow) {
           det.style.left = gut + "px"
           det.style.right = gut + "px"
-          det.style.top = Math.round(top + ch + 14) + "px"
+          det.style.top = Math.round(top + openCh + 10) + "px"
           det.style.bottom = bottomPad + "px"
           det.style.width = "auto"
         } else {
@@ -788,10 +791,10 @@ export default function LightwellCaseOrbit({
 
         // open pose: the ring dims first, then the card flattens and flies to its frame
         const ox = lay.narrow ? 0 : -w / 2 + lay.leftX + cw / 2
-        const oy = lay.narrow ? -h / 2 + lay.top + ch / 2 : -h / 2 + lay.openTop + ch / 2
+        const oy = lay.narrow ? -h / 2 + lay.top + lay.openCh / 2 : -h / 2 + lay.openTop + ch / 2
         x += (ox - x) * o; y += (oy - y) * o
         rY *= 1 - o; rX *= 1 - o; rZ *= 1 - o
-        scale += (1 - scale) * o
+        scale += (lay.openScale - scale) * o
         if (s.open !== i || s.openAmt[i] === 0) opacity *= 1 - (lay.narrow ? 0.98 : 0.95) * dimG
         if (o > 0.001 || (s.open === i && s.openAmt[i] > 0)) {
           const solid = s.open >= 0 && s.open !== i ? s.openAmt[i] * s.openAmt[i] : Math.min(1, s.openAmt[i] * 2.2)

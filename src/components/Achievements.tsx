@@ -455,9 +455,9 @@ function StackedHonorCard({
 
   const filter = useTransform(progress, (p) => {
     const d = index - p;
-    if (d >= 0) return 'blur(0px)';
+    if (d >= 0) return 'none';
     const blur = Math.min(7, Math.abs(d) * 4.5);
-    return `blur(${blur.toFixed(1)}px)`;
+    return blur < 0.1 ? 'none' : `blur(${blur.toFixed(1)}px)`;
   });
 
   return (
@@ -472,9 +472,12 @@ function StackedHonorCard({
         transformOrigin: 'center top',
         pointerEvents: isActive ? 'auto' : 'none',
       }}
-      className="absolute inset-0 flex items-center justify-center will-change-transform"
+      className="absolute inset-0 flex items-center justify-center px-2.5 pt-1.5 pb-13 sm:px-14 sm:pt-2 sm:pb-12 will-change-transform"
     >
-      <div style={{ perspective: '1200px' }}>
+      <div
+        className="w-full h-full flex items-center justify-center"
+        style={{ perspective: '1200px' }}
+      >
         <InteractiveTravelCard
           eyebrow={`${item.index} · ${item.category} · ${item.year}`}
           title={item.title}
@@ -489,7 +492,7 @@ function StackedHonorCard({
           actionText={item.actionText}
           href={item.href}
           onActionClick={onSelect}
-          className="w-[min(92vw,390px)] h-[475px] sm:w-[540px] sm:h-[520px] lg:w-[min(70vw,740px)] lg:h-[min(74vh,580px)]"
+          className="w-full max-w-[390px] h-full max-h-[470px] sm:max-w-[540px] sm:max-h-[520px] lg:max-w-[740px] lg:max-h-[min(74vh,580px)]"
         />
       </div>
     </motion.div>
@@ -551,11 +554,15 @@ export default function Achievements({ embedded = false }: { embedded?: boolean 
   const inner = (
     <SectionFrame
       embedded={embedded}
-      className="relative flex flex-col md:h-full md:min-h-0"
+      className={embedded ? 'relative flex flex-col h-full min-h-0' : 'relative flex flex-col'}
     >
       <div
         data-frameless="true"
-        className="relative w-full h-[calc(100svh-175px)] min-h-[500px] md:h-full md:min-h-0"
+        className={
+          embedded
+            ? 'relative w-full h-full min-h-0'
+            : 'relative w-full h-[calc(100svh-140px)] min-h-[460px] max-h-[680px]'
+        }
       >
         {/* Scroll-snap vertical track driving 1-card-at-a-time 3D stack */}
         <div
@@ -673,7 +680,7 @@ export default function Achievements({ embedded = false }: { embedded?: boolean 
             </div>
 
             {/* Bottom counter & scroll cue */}
-            <div className="absolute bottom-2.5 sm:bottom-3 inset-x-0 flex items-center justify-center gap-3 z-50 pointer-events-auto">
+            <div className="absolute bottom-2 sm:bottom-3 inset-x-0 flex items-center justify-center gap-2.5 sm:gap-3 z-50 pointer-events-auto">
               <span
                 className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[11px] font-mono font-semibold tabular-nums"
                 style={{
