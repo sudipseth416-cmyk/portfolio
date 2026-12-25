@@ -113,16 +113,24 @@ export default function About({ embedded = false }: { embedded?: boolean }) {
   const heroBeat = (
     <motion.div
       variants={sectionItemVariants}
-      className={`pf-card-static rounded-3xl relative overflow-hidden shrink-0 ${
-        embedded ? 'p-5 sm:p-6 lg:p-7' : 'p-6 sm:p-8 lg:p-10'
+      className={`pf-card-static relative overflow-hidden shrink-0 ${
+        embedded ? 'rounded-2xl p-4 sm:px-5 sm:py-4' : 'rounded-3xl p-6 sm:p-8 lg:p-10'
       }`}
     >
         <div
-          className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full blur-3xl opacity-30"
+          className={`pointer-events-none absolute -right-24 -top-24 rounded-full blur-3xl opacity-30 ${
+            embedded ? 'h-52 w-52' : 'h-72 w-72'
+          }`}
           style={{ background: 'var(--sec-accent)' }}
         />
 
-        <div className="relative z-10 flex flex-col lg:flex-row gap-7 lg:gap-9 items-start lg:items-center">
+        <div
+          className={`relative z-10 flex ${
+            embedded
+              ? 'flex-col sm:flex-row gap-3.5 sm:gap-5 items-start sm:items-center'
+              : 'flex-col lg:flex-row gap-7 lg:gap-9 items-start lg:items-center'
+          }`}
+        >
           {/* Portrait with soft animated glow */}
           <motion.div
             whileHover={{ scale: 1.03, rotate: -1 }}
@@ -130,63 +138,87 @@ export default function About({ embedded = false }: { embedded?: boolean }) {
             className="relative shrink-0"
           >
             <div
-              className="absolute -inset-[3px] rounded-[26px] opacity-85"
+              className={`absolute -inset-[2px] opacity-85 ${
+                embedded ? 'rounded-[18px]' : '-inset-[3px] rounded-[26px]'
+              }`}
               style={{
                 background:
                   'linear-gradient(135deg, var(--sec-accent), transparent 60%, var(--sec-accent))',
               }}
             />
-            <div className="relative h-32 w-32 sm:h-40 sm:w-40 rounded-3xl overflow-hidden border border-white/15">
+            <div
+              className={`relative overflow-hidden border border-white/15 ${
+                embedded
+                  ? 'h-[72px] w-[72px] sm:h-[88px] sm:w-[88px] rounded-2xl'
+                  : 'h-32 w-32 sm:h-40 sm:w-40 rounded-3xl'
+              }`}
+            >
               <Image
                 src="/profile.jpg"
                 alt="Sudip Seth portrait"
                 fill
-                sizes="(max-width: 640px) 128px, 160px"
+                sizes={embedded ? '(max-width: 640px) 72px, 88px' : '(max-width: 640px) 128px, 160px'}
                 className="object-cover object-top"
               />
             </div>
             <span
-              className="absolute -bottom-2 -right-2 flex h-7 w-7 items-center justify-center rounded-full border-[3px]"
+              className={`absolute flex items-center justify-center rounded-full ${
+                embedded
+                  ? '-bottom-1 -right-1 h-5 w-5 border-2'
+                  : '-bottom-2 -right-2 h-7 w-7 border-[3px]'
+              }`}
               style={{
                 background: '#10b981',
                 borderColor: 'var(--kc-bg, #050507)',
               }}
               title="Available for internships & collaborations"
             >
-              <span className="h-2.5 w-2.5 rounded-full bg-white animate-pulse" />
+              <span
+                className={`rounded-full bg-white animate-pulse ${
+                  embedded ? 'h-1.5 w-1.5' : 'h-2.5 w-2.5'
+                }`}
+              />
             </span>
           </motion.div>
 
-          {/* Large Hero Copy */}
+          {/* Compact Hero Copy (embedded) / Large Hero Copy (standalone) */}
           <div className="flex-1 min-w-0">
-            <div className="flex flex-wrap items-center gap-2.5 mb-4">
+            <div className={`flex flex-wrap items-center gap-2 ${embedded ? 'mb-1.5' : 'gap-2.5 mb-4'}`}>
               <span
-                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-mono uppercase tracking-wider font-semibold"
+                className={`inline-flex items-center gap-1.5 rounded-full font-mono uppercase tracking-wider font-semibold ${
+                  embedded ? 'px-2.5 py-0.5 text-[10px]' : 'px-3 py-1 text-[11px]'
+                }`}
                 style={{
                   background: 'var(--sec-soft)',
                   color: 'var(--sec-accent)',
                   border: '1px solid var(--sec-border)',
                 }}
               >
-                <Sparkles className="h-3.5 w-3.5" />
+                <Sparkles className={embedded ? 'h-3 w-3' : 'h-3.5 w-3.5'} />
                 Open to Internships
               </span>
               <span
-                className="inline-flex items-center gap-1.5 text-[12px] font-mono"
+                className={`inline-flex items-center gap-1 font-mono ${
+                  embedded ? 'text-[11px]' : 'gap-1.5 text-[12px]'
+                }`}
                 style={{ color: 'var(--pf-muted)' }}
               >
-                <MapPin className="h-3.5 w-3.5" />
+                <MapPin className={embedded ? 'h-3 w-3' : 'h-3.5 w-3.5'} />
                 Kolkata, West Bengal
               </span>
             </div>
 
             <h3
-              className="text-[24px] sm:text-[29px] lg:text-[34px] font-semibold tracking-[-0.025em] leading-[1.28]"
+              className={`font-semibold tracking-[-0.02em] ${
+                embedded
+                  ? 'text-[17px] sm:text-[19px] lg:text-[21px] leading-[1.34]'
+                  : 'text-[24px] sm:text-[29px] lg:text-[34px] tracking-[-0.025em] leading-[1.28]'
+              }`}
               style={{ color: 'var(--pf-text)' }}
             >
               I&apos;m{' '}
               <span
-                className="font-editorial italic font-normal text-[1.18em] tracking-[-0.01em]"
+                className="font-editorial italic font-normal text-[1.16em] tracking-[-0.01em]"
                 style={{ color: 'var(--sec-accent)' }}
               >
                 Sudip Seth
@@ -196,29 +228,33 @@ export default function About({ embedded = false }: { embedded?: boolean }) {
             </h3>
 
             {/* Actions + Scroll Prompt */}
-            <div className="mt-6 flex flex-wrap items-center gap-3">
+            <div className={`flex flex-wrap items-center ${embedded ? 'mt-3 gap-2' : 'mt-6 gap-3'}`}>
               <a
                 href="/resume.pdf"
                 download="Sudip-Seth-CV.pdf"
-                className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[13px] font-semibold transition-transform hover:-translate-y-0.5 active:translate-y-0"
+                className={`inline-flex items-center gap-1.5 rounded-full font-semibold transition-transform hover:-translate-y-0.5 active:translate-y-0 ${
+                  embedded ? 'px-4 py-1.5 text-[12px]' : 'gap-2 px-5 py-2.5 text-[13px]'
+                }`}
                 style={{
                   background: 'var(--pf-contrast-bg)',
                   color: 'var(--pf-contrast-fg)',
                 }}
               >
-                <Download className="h-4 w-4" />
+                <Download className={embedded ? 'h-3.5 w-3.5' : 'h-4 w-4'} />
                 <span>Download Resume</span>
               </a>
               <a
                 href="https://github.com/sudipseth416-cmyk"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[13px] font-semibold pf-chip transition-colors hover:border-[var(--sec-accent)]"
+                className={`inline-flex items-center gap-1.5 rounded-full font-semibold pf-chip transition-colors hover:border-[var(--sec-accent)] ${
+                  embedded ? 'px-3.5 py-1.5 text-[12px]' : 'gap-2 px-5 py-2.5 text-[13px]'
+                }`}
                 style={{ color: 'var(--pf-text)' }}
               >
-                <GithubIcon className="h-4 w-4" />
+                <GithubIcon className={embedded ? 'h-3.5 w-3.5' : 'h-4 w-4'} />
                 <span>GitHub</span>
-                <ArrowUpRight className="h-3.5 w-3.5 opacity-70" />
+                <ArrowUpRight className="h-3 w-3 opacity-70" />
               </a>
               <div className="inline-flex items-center gap-1.5">
                 <a
@@ -227,10 +263,12 @@ export default function About({ embedded = false }: { embedded?: boolean }) {
                   rel="noopener noreferrer"
                   aria-label="LinkedIn"
                   title="LinkedIn"
-                  className="h-10 w-10 rounded-full pf-chip inline-flex items-center justify-center transition-colors hover:border-[var(--sec-accent)]"
+                  className={`rounded-full pf-chip inline-flex items-center justify-center transition-colors hover:border-[var(--sec-accent)] ${
+                    embedded ? 'h-8 w-8' : 'h-10 w-10'
+                  }`}
                   style={{ color: 'var(--pf-text)' }}
                 >
-                  <LinkedinIcon className="h-4 w-4" />
+                  <LinkedinIcon className={embedded ? 'h-3.5 w-3.5' : 'h-4 w-4'} />
                 </a>
                 <a
                   href="https://www.instagram.com/soft_glitch_2007?evlk=MXQzd3J3MmFrMGMweg=="
@@ -238,10 +276,12 @@ export default function About({ embedded = false }: { embedded?: boolean }) {
                   rel="noopener noreferrer"
                   aria-label="Instagram"
                   title="Instagram (@soft_glitch_2007)"
-                  className="h-10 w-10 rounded-full pf-chip inline-flex items-center justify-center transition-colors hover:border-[var(--sec-accent)]"
+                  className={`rounded-full pf-chip inline-flex items-center justify-center transition-colors hover:border-[var(--sec-accent)] ${
+                    embedded ? 'h-8 w-8' : 'h-10 w-10'
+                  }`}
                   style={{ color: 'var(--pf-text)' }}
                 >
-                  <InstagramIcon className="h-4 w-4" />
+                  <InstagramIcon className={embedded ? 'h-3.5 w-3.5' : 'h-4 w-4'} />
                 </a>
                 <a
                   href="https://x.com/sudip74397"
@@ -249,13 +289,15 @@ export default function About({ embedded = false }: { embedded?: boolean }) {
                   rel="noopener noreferrer"
                   aria-label="X (Twitter)"
                   title="X (@sudip74397)"
-                  className="h-10 w-10 rounded-full pf-chip inline-flex items-center justify-center transition-colors hover:border-[var(--sec-accent)]"
+                  className={`rounded-full pf-chip inline-flex items-center justify-center transition-colors hover:border-[var(--sec-accent)] ${
+                    embedded ? 'h-8 w-8' : 'h-10 w-10'
+                  }`}
                   style={{ color: 'var(--pf-text)' }}
                 >
-                  <XIcon className="h-4 w-4" />
+                  <XIcon className={embedded ? 'h-3.5 w-3.5' : 'h-4 w-4'} />
                 </a>
               </div>
-              <div className="w-full sm:w-auto sm:ml-auto pt-2 sm:pt-0">
+              <div className={embedded ? 'hidden sm:block sm:ml-auto' : 'w-full sm:w-auto sm:ml-auto pt-2 sm:pt-0'}>
                 <ScrollCue label="Scroll story" />
               </div>
             </div>
@@ -266,14 +308,14 @@ export default function About({ embedded = false }: { embedded?: boolean }) {
   );
 
   const scrollableDeck = (
-    <div className={embedded ? 'space-y-6 sm:space-y-7 pb-12 pt-5' : 'space-y-12 sm:space-y-16 lg:space-y-20 pb-10'}>
+    <div className={embedded ? 'space-y-4 sm:space-y-5 pb-10 pt-3' : 'space-y-12 sm:space-y-16 lg:space-y-20 pb-10'}>
       {/* BEAT 2: Continuous Kinetic Marquee Ribbon */}
       <ScrollReveal direction="up" delay={0.05}>
         <KineticMarquee items={marqueeItems} speed={26} />
       </ScrollReveal>
 
-      {/* BEAT 3: Large Scroll-Driven Story Chapters */}
-      <div className="space-y-4 sm:space-y-5">
+      {/* BEAT 3: Scroll-Driven Story Chapters */}
+      <div className="space-y-3.5 sm:space-y-4">
         {storyChapters.map((chapter) => (
           <ScrollReveal
             key={chapter.num}
@@ -281,7 +323,7 @@ export default function About({ embedded = false }: { embedded?: boolean }) {
             delay={0.04}
           >
             <div
-              className="pf-card rounded-3xl p-6 sm:p-8 lg:p-9 relative overflow-hidden"
+              className="pf-card rounded-2xl sm:rounded-3xl p-5 sm:p-6 lg:p-7 relative overflow-hidden"
               style={
                 chapter.accent
                   ? {
@@ -292,7 +334,7 @@ export default function About({ embedded = false }: { embedded?: boolean }) {
                   : undefined
               }
             >
-              <div className="flex items-center justify-between gap-3 mb-4">
+              <div className="flex items-center justify-between gap-3 mb-2.5 sm:mb-3">
                 <span
                   className="inline-flex items-center gap-2.5 text-[11px] font-mono uppercase tracking-[0.2em] font-semibold"
                   style={{ color: 'var(--sec-accent)' }}
@@ -309,9 +351,9 @@ export default function About({ embedded = false }: { embedded?: boolean }) {
               <p
                 className={`${
                   chapter.accent
-                    ? 'font-editorial italic text-[28px] sm:text-[34px] lg:text-[40px] font-normal tracking-[-0.01em] leading-[1.26]'
-                    : 'text-[17px] sm:text-[19.5px] lg:text-[21.5px] font-normal leading-[1.68] tracking-[-0.008em]'
-                } max-w-[58ch]`}
+                    ? 'font-editorial italic text-[23px] sm:text-[28px] lg:text-[32px] font-normal tracking-[-0.01em] leading-[1.28]'
+                    : 'text-[15.5px] sm:text-[17px] lg:text-[18.5px] font-normal leading-[1.64] tracking-[-0.008em]'
+                } max-w-[62ch]`}
                 style={{
                   color: chapter.accent
                     ? 'var(--pf-text)'
@@ -322,7 +364,7 @@ export default function About({ embedded = false }: { embedded?: boolean }) {
               </p>
 
               {chapter.chips && (
-                <div className="flex flex-wrap gap-2 mt-6">
+                <div className="flex flex-wrap gap-2 mt-4">
                   {chapter.chips.map((topic) => (
                     <motion.span
                       key={topic}
@@ -488,10 +530,10 @@ export default function About({ embedded = false }: { embedded?: boolean }) {
     return (
       <SectionFrame
         embedded
-        className="flex flex-col md:h-full md:min-h-0 gap-4 sm:gap-5"
+        className="flex flex-col md:h-full md:min-h-0 gap-3 sm:gap-3.5"
       >
         {/* Fixed top hero (stays anchored on desktop while 01, 02, 03... scroll beneath) */}
-        <div className="shrink-0 space-y-3">
+        <div className="shrink-0">
           {heroBeat}
         </div>
 
@@ -510,9 +552,9 @@ export default function About({ embedded = false }: { embedded?: boolean }) {
           style={{
             borderTop: '1px solid var(--pf-border)',
             maskImage:
-              'linear-gradient(180deg, transparent 0%, #000 18px, #000 94%, transparent 100%)',
+              'linear-gradient(180deg, transparent 0%, #000 10px, #000 96%, transparent 100%)',
             WebkitMaskImage:
-              'linear-gradient(180deg, transparent 0%, #000 18px, #000 94%, transparent 100%)',
+              'linear-gradient(180deg, transparent 0%, #000 10px, #000 96%, transparent 100%)',
           }}
         >
           <ScrollRootContext.Provider value={deckRef}>

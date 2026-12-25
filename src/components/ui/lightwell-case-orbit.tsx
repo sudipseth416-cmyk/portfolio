@@ -354,9 +354,9 @@ const CSS =
   ".kc-detail{position:absolute;z-index:25;display:flex;flex-direction:column;overflow:hidden;pointer-events:none;visibility:hidden;opacity:0;transform:translate3d(0,18px,0) scale(.985);transition:opacity .22s cubic-bezier(.22,1,.36,1),transform .28s cubic-bezier(.22,1,.36,1),visibility 0s linear .24s;user-select:text;-webkit-user-select:text;will-change:transform,opacity;background:var(--pf-panel-bg);border:1px solid var(--pf-border-strong);border-radius:24px;backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);box-shadow:0 32px 80px -28px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.08);padding:clamp(18px,2.2vw,28px) clamp(18px,2.4vw,30px) 0}" +
   ".kc-light .kc-detail{box-shadow:0 28px 64px -28px rgba(13,13,16,.24),inset 0 1px 0 rgba(255,255,255,.9)}" +
   ".kc-d-on{pointer-events:auto;visibility:visible;opacity:1;transform:translate3d(0,0,0) scale(1);transition:opacity .38s cubic-bezier(.22,1,.36,1) .14s,transform .44s cubic-bezier(.22,1,.36,1) .14s,visibility 0s linear 0s}" +
-  ".kc-dhead{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex:none;padding-bottom:14px}" +
-  ".kc-dkicker{font-family:var(--font-jetbrains),ui-monospace,SFMono-Regular,monospace;font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--sec-accent);margin-bottom:6px;display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}" +
-  ".kc-h2{font-family:var(--font-syne),var(--font-sans-display),sans-serif;font-weight:800;font-size:clamp(30px,calc(var(--kc-s)*46px),52px);line-height:.98;margin:0;letter-spacing:-.035em;display:flex;align-items:center;gap:12px;min-width:0;text-transform:uppercase}" +
+  ".kc-dhead{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex:none;padding-bottom:10px}" +
+  ".kc-dkicker{font-family:var(--font-jetbrains),ui-monospace,SFMono-Regular,monospace;font-size:10.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--sec-accent);margin-bottom:4px;display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}" +
+  ".kc-h2{font-family:var(--font-syne),var(--font-sans-display),sans-serif;font-weight:800;font-size:clamp(26px,calc(var(--kc-s)*42px),46px);line-height:.98;margin:0;letter-spacing:-.035em;display:flex;align-items:center;gap:10px;min-width:0;text-transform:uppercase}" +
   ".kc-h2 i{width:.22em;height:.22em;border-radius:50%;display:block;flex:none;box-shadow:0 0 16px currentColor}" +
   ".kc-arrows{display:flex;gap:6px;flex:none;align-items:center}" +
   ".kc-tool-sep{width:1px;height:18px;background:var(--pf-border-strong);margin:0 2px;flex:none}" +
@@ -383,7 +383,7 @@ const CSS =
   ".pf-marquee-track{animation:pfMarquee 28s linear infinite;will-change:transform}" +
   ".pf-marquee:hover .pf-marquee-track{animation-play-state:paused}" +
   "@keyframes pfMarquee{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(-50%,0,0)}}" +
-  ".kc-scroll-prog{position:relative;height:2px;width:100%;background:var(--pf-border);overflow:hidden;border-radius:99em;flex:none;margin-bottom:14px}" +
+  ".kc-scroll-prog{position:relative;height:2px;width:100%;background:var(--pf-border);overflow:hidden;border-radius:99em;flex:none;margin-bottom:10px}" +
   ".kc-scroll-prog-fill{height:100%;width:100%;transform-origin:left center;background:linear-gradient(90deg,var(--sec-accent),#ffffffaa);box-shadow:0 0 12px var(--sec-accent);will-change:transform;transition:transform .08s linear}" +
   ".kc-rail-prog{height:2px;width:100%;background:var(--pf-border);border-radius:99em;overflow:hidden}" +
   ".kc-rail-prog-fill{height:100%;width:100%;transform-origin:left center;background:var(--sec-accent);box-shadow:0 0 10px var(--sec-accent);transition:transform .08s linear}" +
@@ -394,15 +394,15 @@ const CSS =
   ".kc-rail-meta{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 2px}" +
   ".kc-rail-tag{font-size:11px;color:var(--pf-muted);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
   ".kc-rail-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}" +
-  ".kc-rail-btn{position:relative;height:38px;border-radius:11px;border:1px solid var(--pf-border);background:var(--pf-surface);color:var(--pf-text-secondary);font:inherit;font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:8px;padding:0 12px;cursor:pointer;overflow:hidden;transition:border-color .2s ease,color .2s ease,background-color .2s ease;white-space:nowrap;text-align:left;letter-spacing:-.01em}" +
+  ".kc-rail-btn{position:relative;height:36px;border-radius:10px;border:1px solid var(--pf-border);background:var(--pf-surface);color:var(--pf-text-secondary);font:inherit;font-size:11.5px;font-weight:600;display:flex;align-items:center;gap:6px;padding:0 9px;cursor:pointer;overflow:hidden;transition:border-color .2s ease,color .2s ease,background-color .2s ease;white-space:nowrap;text-align:left;letter-spacing:-.01em}" +
   ".kc-rail-btn:hover{border-color:var(--pf-border-strong);color:var(--pf-text);background:var(--pf-surface-hover)}" +
   ".kc-rail-btn.is-active{color:var(--pf-text);border-color:var(--sec-border)}" +
-  ".kc-rail-dot{width:7px;height:7px;border-radius:50%;flex:none}" +
+  ".kc-rail-dot{width:6px;height:6px;border-radius:50%;flex:none}" +
   ".kc-rail-bg{position:absolute;inset:0;background:var(--sec-soft);z-index:0}" +
   ".kc-rail-label{position:relative;z-index:1;overflow:hidden;text-overflow:ellipsis}" +
-  ".kc-rail-idx{position:relative;z-index:1;margin-left:auto;font-family:var(--font-jetbrains),ui-monospace,monospace;font-size:10.5px;color:var(--pf-muted);font-variant-numeric:tabular-nums}" +
+  ".kc-rail-idx{position:relative;z-index:1;margin-left:auto;font-family:var(--font-jetbrains),ui-monospace,monospace;font-size:9.5px;color:var(--pf-muted);font-variant-numeric:tabular-nums}" +
   ".kc-rail-mobile{display:none}" +
-  "@media (max-width:780px){.kc-rail{display:none}.kc-rail-mobile{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px;scrollbar-width:none;flex:none}.kc-rail-mobile::-webkit-scrollbar{display:none}.kc-rail-mpill{position:relative;flex:none;height:28px;padding:0 11px;border-radius:99em;border:1px solid var(--pf-border);background:var(--pf-surface);color:var(--pf-text-secondary);font:inherit;font-size:10.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}.kc-rail-mpill.is-active{color:var(--pf-text);border-color:var(--sec-border);background:var(--sec-soft)}}" +
+  "@media (max-width:780px){.kc-rail{display:none}.kc-rail-mobile{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px;scrollbar-width:none;flex:none}.kc-rail-mobile::-webkit-scrollbar{display:none}.kc-rail-mpill{position:relative;flex:none;height:32px;padding:0 12px;border-radius:99em;border:1px solid var(--pf-border);background:var(--pf-surface);color:var(--pf-text-secondary);font:inherit;font-size:11.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}.kc-rail-mpill.is-active{color:var(--pf-text);border-color:var(--sec-border);background:var(--sec-soft)}}" +
   ".kc-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scroll-behavior:smooth;padding:8px 14px calc(56px + env(safe-area-inset-bottom,0px)) 0;user-select:text;-webkit-user-select:text;will-change:scroll-position}" +
   "@media (min-width:781px){.kc-scroll-pinned{overflow:hidden;display:flex;flex-direction:column;padding:4px 0 18px 0}.kc-scroll-pinned .kc-scroll-inner,.kc-scroll-pinned .kc-pin-motion{flex:1;min-height:0;display:flex;flex-direction:column;height:100%;padding-right:0}}" +
   ".kc-deck-scroll::-webkit-scrollbar{width:6px}" +
@@ -1303,6 +1303,7 @@ export default function LightwellCaseOrbit({
                 key={sec.title}
                 type="button"
                 role="tab"
+                title={sec.title}
                 aria-selected={isActive}
                 onClick={() => openSection(idx)}
                 className={"kc-rail-btn" + (isActive ? " is-active" : "")}
@@ -1339,6 +1340,7 @@ export default function LightwellCaseOrbit({
                 key={sec.title}
                 type="button"
                 role="tab"
+                title={sec.title}
                 aria-selected={isActive}
                 onClick={() => openSection(idx)}
                 className={"kc-rail-mpill" + (isActive ? " is-active" : "")}

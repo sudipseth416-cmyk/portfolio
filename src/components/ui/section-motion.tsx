@@ -154,7 +154,7 @@ export function KineticMarquee({
   const track = [...items, ...items];
   return (
     <div
-      className={`pf-marquee relative w-full overflow-hidden rounded-2xl py-3.5 ${className}`}
+      className={`pf-marquee relative w-full overflow-hidden rounded-2xl py-2.5 sm:py-3 ${className}`}
       style={{
         background: 'var(--pf-surface)',
         border: '1px solid var(--pf-border)',
@@ -194,7 +194,7 @@ export function ScrollCue({ label = 'Scroll to explore' }: { label?: string }) {
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, delay: 0.35, ease: EDITORIAL_EASE }}
-      className="inline-flex items-center gap-2.5 text-[12.5px] sm:text-[13px] font-mono uppercase tracking-[0.2em] font-semibold"
+      className="inline-flex items-center gap-2 text-[11px] sm:text-[11.5px] font-mono uppercase tracking-[0.18em] font-semibold whitespace-nowrap"
       style={{ color: 'var(--pf-muted)' }}
     >
       <span>{label}</span>
