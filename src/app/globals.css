@@ -286,3 +286,55 @@ body {
     text-shadow: 0 0 15px rgba(56, 189, 248, 0.8), 0 0 30px rgba(56, 189, 248, 0.5);
   }
 }
+
+/* Card Fan Carousel */
+.fan-layout {
+  position: relative;
+  height: 378px;
+  touch-action: pan-y;
+}
+
+.fan-card {
+  position: absolute;
+  width: 248px;
+  height: 326px;
+  border-radius: 1.5rem;
+  overflow: hidden;
+  will-change: transform, opacity;
+  transform-origin: center 75%;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@media (min-width: 480px) {
+  .fan-layout {
+    height: 430px;
+  }
+  .fan-card {
+    width: 286px;
+    height: 376px;
+    border-radius: 1.65rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .fan-layout {
+    height: 504px;
+  }
+  .fan-card {
+    width: 336px;
+    height: 440px;
+    border-radius: 1.8rem;
+  }
+}
+
+@media (min-width: 1200px) {
+  .fan-layout {
+    height: 572px;
+  }
+  .fan-card {
+    width: 382px;
+    height: 498px;
+    border-radius: 2rem;
+  }
+}
